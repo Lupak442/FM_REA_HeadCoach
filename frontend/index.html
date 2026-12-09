@@ -34,31 +34,28 @@
       </div>
 
       <!-- Scoreboard + Key Telemetry -->
-      <div class="flex items-center gap-4 bg-slate-900/90 border border-slate-800 px-4 py-1.5 rounded-xl text-xs">
+      <div class="flex items-center gap-3.5 bg-slate-900/90 border border-slate-800 px-4 py-1.5 rounded-xl text-xs">
         <span id="myTeamName" class="font-bold text-emerald-400">FC 서울</span>
         <div class="font-mono font-black text-sm text-white bg-slate-950 px-2.5 py-0.5 rounded border border-slate-800">
           <span id="clockText" class="text-amber-400 mr-1.5 text-xs">68'</span>
           <span id="scoreText">1 : 1</span>
         </div>
         <span id="oppTeamName" class="font-bold text-rose-400">레알 마드리드 B</span>
-        <span class="text-slate-600">|</span>
-        <span id="xgText" class="font-mono text-slate-300">xG 1.24 - 0.88</span>
-        <span id="counterRiskText" class="font-mono text-slate-400">역습위험 58</span>
+        <span class="text-slate-700">|</span>
+        <span id="xgText" class="font-mono text-slate-300">xG 1.24-0.88</span>
+        <span id="passAccText" class="font-mono text-slate-400">패스 84%</span>
       </div>
 
       <!-- 3 Compact Scenario Buttons -->
       <div class="flex items-center gap-1.5 text-xs">
-        <button onclick="selectScenario('high_line_tired_fb')" id="btn_s1"
-          class="px-2.5 py-1.5 rounded-lg font-semibold border transition">
-          1:1 풀백방전
+        <button onclick="selectScenario('high_line_tired_fb')" id="btn_s1" class="px-2.5 py-1.5 rounded-lg font-semibold border transition">
+          4-3-3 vs 4-4-2
         </button>
-        <button onclick="selectScenario('low_block_central_congestion')" id="btn_s2"
-          class="px-2.5 py-1.5 rounded-lg font-semibold border transition">
-          0:0 저블록·난사
+        <button onclick="selectScenario('low_block_central_congestion')" id="btn_s2" class="px-2.5 py-1.5 rounded-lg font-semibold border transition">
+          vs 5-3-2 저블록
         </button>
-        <button onclick="selectScenario('aerial_mismatch_press_trap')" id="btn_s3"
-          class="px-2.5 py-1.5 rounded-lg font-semibold border transition">
-          2:1 막판 리드
+        <button onclick="selectScenario('aerial_mismatch_press_trap')" id="btn_s3" class="px-2.5 py-1.5 rounded-lg font-semibold border transition">
+          3-5-2 막판·압박
         </button>
       </div>
     </div>
@@ -67,24 +64,22 @@
   <main class="max-w-[1380px] w-full mx-auto px-5 py-5 flex-1 flex flex-col gap-5">
 
     <!-- ===================================================================== -->
-    <!-- SECTION 1: TOP 1~2 BEST MOVES RIGHT NOW (순기대값 Net EV 기준 엄선)     -->
+    <!-- SECTION 1: TOP 1~2 BEST MOVES (TI ON/OFF · PI · OI · BENCH SUB)       -->
     <!-- ===================================================================== -->
     <section class="flex flex-col gap-3">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-extrabold text-white">지금 당장 실행할 최선의 수 (TOP 2)</h2>
-          <span class="text-xs text-slate-400">기대 이득 − 역습 리스크(Net EV) 계산 · 충돌 지침 자동 제거</span>
+          <span class="text-xs text-slate-400">팀 지시(ON/OFF) · 개인 지침(PI) · 상대 지침(OI) · 벤치 교체 통합 Net EV</span>
         </div>
         <span id="phaseStrategyText" class="text-xs text-slate-400"></span>
       </div>
 
       <!-- Best Moves Grid (Strict Max 2 Cards) -->
-      <div id="bestMovesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Rendered dynamically by JS -->
-      </div>
+      <div id="bestMovesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
       <!-- Single-Line Avoid Warning -->
-      <div id="avoidBanner" class="rounded-xl border border-rose-500/35 bg-rose-950/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="rounded-xl border border-rose-500/35 bg-rose-950/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2.5">
           <span class="px-2 py-0.5 rounded bg-rose-500/25 text-rose-300 font-extrabold text-[11px]">DO NOT</span>
           <span id="avoidTitle" class="font-bold text-rose-200"></span>
@@ -94,100 +89,101 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 2: CLEAN 2-COLUMN EVIDENCE (포메이션 대비 + 핵심 1:1 매치업)    -->
+    <!-- SECTION 2: CLEAN 2-COLUMN EVIDENCE (포메이션·수적우위 + 1:1 매치업)    -->
     <!-- ===================================================================== -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-      <!-- Left (6 cols): Clean Side-by-Side Formations -->
+      <!-- Left (6 cols): Formation-Agnostic Comparison & Numerical Overloads -->
       <div class="lg:col-span-6 bg-slate-900/75 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white">양 팀 포메이션 & 핵심 공략 구역</h3>
-          <span id="primaryZoneBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"></span>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-white">포메이션 대진 & 수적 우위 (Overload)</h3>
+          <div id="overloadBadges" class="flex flex-wrap gap-1.5 text-[11px]"></div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <!-- My Formation -->
           <div class="flex flex-col gap-2">
-            <div class="flex justify-between text-xs px-1">
+            <div class="flex justify-between items-center text-xs px-1">
               <span class="font-bold text-emerald-400">우리 팀</span>
-              <span id="myFormLabel" class="font-mono text-slate-400"></span>
+              <select id="selMyForm" onchange="onFormationChange()"
+                class="bg-slate-950 border border-slate-700 rounded-md px-2 py-0.5 text-xs font-mono text-emerald-300 cursor-pointer">
+                <option value="4-3-3">4-3-3</option>
+                <option value="3-5-2">3-5-2</option>
+                <option value="4-4-2">4-4-2</option>
+                <option value="4-2-3-1">4-2-3-1</option>
+              </select>
             </div>
-            <div id="myPitch" class="pitch-box rounded-xl p-3 h-52 flex flex-col justify-between">
-              <!-- Populated dynamically -->
-            </div>
+            <div id="myPitch" class="pitch-box rounded-xl p-3 h-56 flex flex-col justify-between"></div>
           </div>
 
           <!-- Opponent Formation -->
           <div class="flex flex-col gap-2">
-            <div class="flex justify-between text-xs px-1">
-              <span class="font-bold text-rose-400">상대 팀 (약점 표시)</span>
+            <div class="flex justify-between items-center text-xs px-1">
+              <span class="font-bold text-rose-400">상대 팀</span>
               <span id="oppFormLabel" class="font-mono text-slate-400"></span>
             </div>
-            <div id="oppPitch" class="pitch-box rounded-xl p-3 h-52 flex flex-col justify-between">
-              <!-- Populated dynamically -->
-            </div>
+            <div id="oppPitch" class="pitch-box rounded-xl p-3 h-56 flex flex-col justify-between"></div>
           </div>
         </div>
       </div>
 
-      <!-- Right (6 cols): Key 1v1 Matchups with Facepacks -->
+      <!-- Right (6 cols): Key 1v1 Matchups with Facepacks & Footedness -->
       <div class="lg:col-span-6 bg-slate-900/75 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white">핵심 1:1 매치업 (실효 스탯 & 페이스팩)</h3>
-          <span class="text-xs text-slate-400">체력 감쇠(γ) · 경고(-15%) 실시간 반영</span>
+          <h3 class="text-sm font-bold text-white">핵심 1:1 매치업 (주발 · 실효 스탯 · 페이스팩)</h3>
+          <span class="text-xs text-slate-400">체력 감쇠(γ) · 경고(-15%) 반영</span>
         </div>
 
-        <div id="matchupsContainer" class="flex flex-col gap-3">
-          <!-- Rendered dynamically (TOP 2 most impactful matchups) -->
-        </div>
+        <div id="matchupsContainer" class="flex flex-col gap-3"></div>
       </div>
 
     </section>
 
     <!-- ===================================================================== -->
-    <!-- SECTION 3: COMPACT LIVE TEST CONTROLS (스코어·시간·체력·라인 조절)      -->
+    <!-- SECTION 3: COMPACT LIVE TEST CONTROLS                                 -->
     <!-- ===================================================================== -->
     <section class="bg-slate-900/60 border border-slate-800/90 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-4 text-xs">
       <div class="font-bold text-slate-300">상황 테스트 조절:</div>
 
-      <div class="flex flex-wrap items-center gap-5">
-        <!-- Score Controls -->
+      <div class="flex flex-wrap items-center gap-4">
         <div class="flex items-center gap-1.5">
           <span class="text-slate-400">스코어</span>
           <button onclick="changeScore('home', -1)" class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 font-bold">-</button>
           <span id="ctrlHomeScore" class="font-mono font-bold text-emerald-400 w-4 text-center">1</span>
           <button onclick="changeScore('home', 1)" class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 font-bold">+</button>
-          <span class="text-slate-500 mx-0.5">:</span>
+          <span class="text-slate-500">:</span>
           <button onclick="changeScore('away', -1)" class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 font-bold">-</button>
           <span id="ctrlAwayScore" class="font-mono font-bold text-rose-400 w-4 text-center">1</span>
           <button onclick="changeScore('away', 1)" class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 font-bold">+</button>
         </div>
 
-        <!-- Minute -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
           <span class="text-slate-400">시간</span>
-          <input id="inpMin" type="range" min="15" max="89" value="68" oninput="onControlUpdate()" class="w-20 accent-amber-400 cursor-pointer h-1.5" />
-          <span id="lblMin" class="font-mono font-bold text-amber-300 w-8">68'</span>
+          <input id="inpMin" type="range" min="15" max="89" value="68" oninput="onControlUpdate()" class="w-16 accent-amber-400 cursor-pointer h-1.5" />
+          <span id="lblMin" class="font-mono font-bold text-amber-300 w-7">68'</span>
         </div>
 
-        <!-- Opponent DL Condition -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-400">패스성공률</span>
+          <input id="inpPassAcc" type="range" min="65" max="92" value="84" oninput="onControlUpdate()" class="w-16 accent-sky-400 cursor-pointer h-1.5" />
+          <span id="lblPassAcc" class="font-mono font-bold text-sky-300 w-8">84%</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
           <span class="text-slate-400">상대 DL 체력</span>
-          <input id="inpDlCond" type="range" min="40" max="100" value="64" oninput="onControlUpdate()" class="w-20 accent-emerald-400 cursor-pointer h-1.5" />
-          <span id="lblDlCond" class="font-mono font-bold text-rose-400 w-9">64%</span>
+          <input id="inpDlCond" type="range" min="40" max="100" value="64" oninput="onControlUpdate()" class="w-16 accent-emerald-400 cursor-pointer h-1.5" />
+          <span id="lblDlCond" class="font-mono font-bold text-rose-400 w-8">64%</span>
         </div>
 
-        <!-- Opponent Line -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
           <span class="text-slate-400">상대 라인</span>
-          <input id="inpDefLine" type="range" min="1" max="5" value="5" oninput="onControlUpdate()" class="w-16 accent-sky-400 cursor-pointer h-1.5" />
+          <input id="inpDefLine" type="range" min="1" max="5" value="5" oninput="onControlUpdate()" class="w-14 accent-sky-400 cursor-pointer h-1.5" />
           <span id="lblDefLine" class="font-mono font-bold text-sky-300 w-6">5/5</span>
         </div>
 
-        <!-- Booked -->
-        <label class="flex items-center gap-1.5 cursor-pointer">
+        <label class="flex items-center gap-1 cursor-pointer">
           <input id="inpBooked" type="checkbox" checked onchange="onControlUpdate()" class="accent-amber-400 cursor-pointer" />
-          <span class="text-slate-300">DL 🟨경고</span>
+          <span class="text-slate-300">DL 🟨</span>
         </label>
       </div>
     </section>
@@ -195,9 +191,6 @@
   </main>
 
   <script>
-    // =========================================================================
-    // Mirrors backend/app/engine/* 1:1 (Net EV Decision Engine + Live Context)
-    // =========================================================================
     function makeAttrs(o) {
       return Object.assign({
         pace: 13, acceleration: 13, agility: 13, balance: 13,
@@ -210,154 +203,113 @@
       }, o);
     }
 
-    const MY_TEAM = {
-      team_name: "FC 서울",
-      formation: "4-2-3-1 Wide",
-      mentality: 4, defensive_line: 4, pressing_intensity: 4, defensive_width: 3,
-      players: [
-        {
-          name: "이강인", shirt: 19, slot: "AMR", condition: 86, is_booked: false,
-          face: "https://images.fotmob.com/image_resources/playerimages/961995.png",
-          base_attrs: makeAttrs({
-            pace: 15, acceleration: 16, agility: 18, balance: 17,
-            dribbling: 18, flair: 18, first_touch: 17, passing: 17, crossing: 16,
-            off_the_ball: 16, anticipation: 16, decisions: 15, jumping_reach: 8, heading: 8
-          })
-        },
-        {
-          name: "손흥민", shirt: 7, slot: "AML", condition: 84, is_booked: false,
-          face: "https://images.fotmob.com/image_resources/playerimages/212867.png",
-          base_attrs: makeAttrs({
-            pace: 17, acceleration: 17, agility: 16, balance: 15,
-            dribbling: 16, flair: 16, first_touch: 16, off_the_ball: 18,
-            anticipation: 17, composure: 17, jumping_reach: 12, heading: 12
-          })
-        },
-        {
-          name: "오현규", shirt: 9, slot: "ST_C", condition: 85, is_booked: false,
-          face: "https://images.fotmob.com/image_resources/playerimages/1070114.png",
-          base_attrs: makeAttrs({
-            pace: 15, acceleration: 16, agility: 15, balance: 16,
-            jumping_reach: 14, strength: 16, heading: 14, bravery: 16,
-            dribbling: 14, off_the_ball: 16, anticipation: 15
-          })
-        },
-        {
-          name: "이재성", shirt: 10, slot: "AMC", condition: 82, is_booked: false,
-          face: "https://images.fotmob.com/image_resources/playerimages/524143.png",
-          base_attrs: makeAttrs({
-            pace: 13, acceleration: 14, agility: 15, balance: 15,
-            passing: 15, first_touch: 16, off_the_ball: 17, anticipation: 17,
-            decisions: 16, stamina: 18
-          })
-        }
-      ]
-    };
+    function buildMyTeam(formation) {
+      const dl = { name: "설영우", shirt: 3, slot: "DL", foot: "RIGHT", condition: 66, is_booked: true, rating: 6.3, face: "", base_attrs: makeAttrs({ pace: 14, acceleration: 14, tackling: 13, crossing: 13 }) };
+      const dr = { name: "황문기", shirt: 2, slot: "DR", foot: "RIGHT", condition: 79, is_booked: false, rating: 6.9, face: "", base_attrs: makeAttrs({ pace: 14, acceleration: 15, crossing: 14, tackling: 13 }) };
+      const lcb = { name: "김민재", shirt: 4, slot: "DC_L", foot: "RIGHT", condition: 82, is_booked: false, rating: 7.2, face: "", base_attrs: makeAttrs({ pace: 16, jumping_reach: 16, strength: 17, tackling: 16 }) };
+      const rcb = { name: "조유민", shirt: 5, slot: "DC_R", foot: "RIGHT", condition: 80, is_booked: false, rating: 6.9, face: "", base_attrs: makeAttrs({ pace: 14, jumping_reach: 15, tackling: 14 }) };
+      const ccb = { name: "권경원", shirt: 20, slot: "DC_C", foot: "LEFT", condition: 81, is_booked: false, rating: 7.0, face: "", base_attrs: makeAttrs({ jumping_reach: 16, strength: 16, tackling: 14 }) };
+      const dm = { name: "박용우", shirt: 8, slot: "DM_C", foot: "RIGHT", condition: 80, is_booked: false, rating: 6.9, face: "", base_attrs: makeAttrs({ tackling: 14, positioning: 15 }) };
+      const mcl = { name: "황인범", shirt: 6, slot: "MC_L", foot: "RIGHT", condition: 81, is_booked: false, rating: 7.2, face: "", base_attrs: makeAttrs({ passing: 16, first_touch: 15, decisions: 15 }) };
+      const lee_js = { name: "이재성", shirt: 10, slot: "MC_R", foot: "LEFT", condition: 82, is_booked: false, rating: 7.2, face: "https://images.fotmob.com/image_resources/playerimages/524143.png", base_attrs: makeAttrs({ passing: 15, off_the_ball: 17, anticipation: 17, decisions: 16 }) };
+      const son = { name: "손흥민", shirt: 7, slot: "AML", foot: "RIGHT", condition: 84, is_booked: false, rating: 7.5, face: "https://images.fotmob.com/image_resources/playerimages/212867.png", base_attrs: makeAttrs({ pace: 17, acceleration: 17, agility: 16, dribbling: 16, flair: 16, off_the_ball: 18, anticipation: 17 }) };
+      const lee_ki = { name: "이강인", shirt: 19, slot: "AMR", foot: "LEFT", condition: 86, is_booked: false, rating: 7.4, face: "https://images.fotmob.com/image_resources/playerimages/961995.png", base_attrs: makeAttrs({ pace: 15, acceleration: 16, agility: 18, balance: 17, dribbling: 18, flair: 18, passing: 17, off_the_ball: 16, jumping_reach: 8, heading: 8 }) };
+      const oh = { name: "오현규", shirt: 9, slot: "ST_C", foot: "RIGHT", condition: 85, is_booked: false, rating: 7.1, face: "https://images.fotmob.com/image_resources/playerimages/1070114.png", base_attrs: makeAttrs({ pace: 15, acceleration: 16, agility: 15, balance: 16, jumping_reach: 14, strength: 16, heading: 14, off_the_ball: 16 }) };
+
+      let players;
+      if (formation === "3-5-2") {
+        players = [
+          lcb, ccb, rcb,
+          { ...dl, slot: "WBL" }, { ...dr, slot: "WBR" },
+          dm, mcl, lee_js,
+          { ...son, slot: "ST_L" }, { ...oh, slot: "ST_R" }
+        ];
+      } else if (formation === "4-4-2") {
+        players = [
+          dl, lcb, rcb, dr,
+          { ...son, slot: "ML" }, mcl, lee_js, { ...lee_ki, slot: "MR" },
+          { ...oh, slot: "ST_L" }, { name: "주민규", shirt: 18, slot: "ST_R", foot: "RIGHT", condition: 79, is_booked: false, rating: 7.0, face: "", base_attrs: makeAttrs({ strength: 16, jumping_reach: 15, heading: 15, off_the_ball: 15 }) }
+        ];
+      } else if (formation === "4-2-3-1") {
+        players = [
+          dl, lcb, rcb, dr,
+          dm, { ...mcl, slot: "DM_R" },
+          son, { ...lee_js, slot: "AMC" }, lee_ki, oh
+        ];
+      } else {
+        players = [dl, lcb, rcb, dr, dm, mcl, lee_js, son, lee_ki, oh];
+      }
+
+      return {
+        team_name: "FC 서울",
+        formation,
+        mentality: 4, defensive_line: 4, pressing_intensity: 4, defensive_width: 3,
+        active: { pass_into_space: false, work_ball_into_box: false, play_out_of_defence: true, overlap_left: false, overlap_right: false, focus_left: false, focus_right: false, focus_middle: false, cross_type: "MIXED" },
+        players,
+        bench: [
+          { name: "김진수", shirt: 22, slot: "DL", foot: "LEFT", condition: 100, is_booked: false, face: "", base_attrs: makeAttrs({ pace: 15, acceleration: 15, tackling: 14, crossing: 15, positioning: 14 }) },
+          { name: "양민혁", shirt: 27, slot: "AMR", foot: "RIGHT", condition: 100, is_booked: false, face: "", base_attrs: makeAttrs({ pace: 17, acceleration: 17, agility: 17, dribbling: 16, flair: 16 }) }
+        ]
+      };
+    }
 
     const SCENARIOS = {
       high_line_tired_fb: {
-        match_minute: 68, home_score: 1, away_score: 1,
-        stats: { my_xg: 1.24, opp_xg: 0.88, my_shots: 11, opp_shots: 7, my_possession: 53 },
+        match_minute: 68, home_score: 1, away_score: 1, my_form: "4-3-3",
+        stats: { my_xg: 1.24, opp_xg: 0.88, my_shots: 11, opp_shots: 7, my_possession: 53, my_pass_accuracy: 84 },
         opponent_team: {
-          team_name: "레알 마드리드 B", formation: "4-3-3 High Press",
+          team_name: "레알 마드리드 B", formation: "4-4-2 High Press",
           mentality: 4, defensive_line: 5, pressing_intensity: 4, defensive_width: 2,
           players: [
-            {
-              name: "M. 구티에레스", shirt: 3, slot: "DL", condition: 64, is_booked: true,
-              face: "https://images.fotmob.com/image_resources/playerimages/1118173.png",
-              base_attrs: makeAttrs({
-                pace: 14, acceleration: 14, agility: 13, balance: 12,
-                tackling: 11, marking: 10, positioning: 10, concentration: 10,
-                jumping_reach: 10, heading: 9
-              })
-            },
-            {
-              name: "D. 카르바할", shirt: 2, slot: "DR", condition: 78, is_booked: false,
-              face: "https://images.fotmob.com/image_resources/playerimages/212858.png",
-              base_attrs: makeAttrs({ pace: 14, acceleration: 14, agility: 14, tackling: 15, marking: 14, positioning: 15 })
-            },
-            {
-              name: "N. 코바치", shirt: 4, slot: "DC_L", condition: 73, is_booked: false,
-              face: "",
-              base_attrs: makeAttrs({
-                pace: 11, acceleration: 10, agility: 9, balance: 11,
-                jumping_reach: 17, heading: 17, strength: 17, tackling: 14, marking: 14,
-                composure: 9, first_touch: 9, decisions: 10, passing: 10
-              })
-            },
-            {
-              name: "R. 아센시오", shirt: 5, slot: "DC_R", condition: 76, is_booked: false,
-              face: "",
-              base_attrs: makeAttrs({
-                pace: 12, acceleration: 11, agility: 10, jumping_reach: 16, heading: 16, strength: 16, tackling: 14
-              })
-            }
+            { name: "M. 구티에레스", shirt: 3, slot: "DL", foot: "LEFT", condition: 64, is_booked: true, face: "https://images.fotmob.com/image_resources/playerimages/1118173.png", base_attrs: makeAttrs({ pace: 14, acceleration: 14, agility: 13, tackling: 11, marking: 10, positioning: 10, concentration: 10 }) },
+            { name: "D. 카르바할", shirt: 2, slot: "DR", foot: "RIGHT", condition: 78, is_booked: false, face: "https://images.fotmob.com/image_resources/playerimages/212858.png", base_attrs: makeAttrs({ pace: 14, acceleration: 14, tackling: 15, marking: 14, positioning: 15 }) },
+            { name: "N. 코바치", shirt: 4, slot: "DC_L", foot: "LEFT", condition: 73, is_booked: false, face: "", base_attrs: makeAttrs({ pace: 11, acceleration: 10, agility: 9, jumping_reach: 17, heading: 17, strength: 17, tackling: 14, composure: 9, first_touch: 9, decisions: 10, passing: 10 }) },
+            { name: "R. 아센시오", shirt: 5, slot: "DC_R", foot: "RIGHT", condition: 76, is_booked: false, face: "", base_attrs: makeAttrs({ pace: 12, acceleration: 11, agility: 10, jumping_reach: 16, heading: 16, strength: 16 }) },
+            { name: "M. 마르틴", shirt: 6, slot: "MC_L", foot: "RIGHT", condition: 74, is_booked: false, face: "", base_attrs: makeAttrs({ tackling: 15 }) },
+            { name: "C. 도토르", shirt: 8, slot: "MC_R", foot: "RIGHT", condition: 75, is_booked: false, face: "", base_attrs: makeAttrs({ passing: 14 }) },
+            { name: "G. 가르시아", shirt: 11, slot: "ML", foot: "RIGHT", condition: 77, is_booked: false, face: "", base_attrs: makeAttrs({ pace: 15 }) },
+            { name: "N. 파스", shirt: 10, slot: "MR", foot: "LEFT", condition: 79, is_booked: false, face: "", base_attrs: makeAttrs({ dribbling: 15 }) },
+            { name: "알바로", shirt: 9, slot: "ST_L", foot: "LEFT", condition: 78, is_booked: false, face: "", base_attrs: makeAttrs({ jumping_reach: 16 }) },
+            { name: "엔드리키", shirt: 16, slot: "ST_R", foot: "LEFT", condition: 81, is_booked: false, face: "", base_attrs: makeAttrs({ pace: 16 }) }
           ]
         }
       },
       low_block_central_congestion: {
-        match_minute: 74, home_score: 0, away_score: 0,
-        stats: { my_xg: 0.78, opp_xg: 0.31, my_shots: 14, opp_shots: 3, my_possession: 66 },
+        match_minute: 74, home_score: 0, away_score: 0, my_form: "4-3-3", force_space_on: true,
+        stats: { my_xg: 0.78, opp_xg: 0.31, my_shots: 14, opp_shots: 3, my_possession: 66, my_pass_accuracy: 86 },
         opponent_team: {
           team_name: "아틀레티코 마드리드", formation: "5-3-2 Low Block",
           mentality: 2, defensive_line: 2, pressing_intensity: 2, defensive_width: 1,
           players: [
-            {
-              name: "S. 리노", shirt: 12, slot: "WBL", condition: 61, is_booked: false,
-              face: "",
-              base_attrs: makeAttrs({ pace: 15, acceleration: 15, agility: 14, tackling: 10, marking: 9, positioning: 9, concentration: 9 })
-            },
-            {
-              name: "N. 몰리나", shirt: 16, slot: "WBR", condition: 63, is_booked: true,
-              face: "",
-              base_attrs: makeAttrs({ pace: 15, acceleration: 15, agility: 13, tackling: 11, marking: 10, positioning: 10 })
-            },
-            {
-              name: "J. 히메네스", shirt: 2, slot: "DC_C", condition: 81, is_booked: false,
-              face: "",
-              base_attrs: makeAttrs({ pace: 13, acceleration: 12, agility: 11, jumping_reach: 16, heading: 17, strength: 17, tackling: 16, marking: 16, positioning: 16 })
-            },
-            {
-              name: "R. 르노르망", shirt: 24, slot: "DC_L", condition: 80, is_booked: false,
-              face: "",
-              base_attrs: makeAttrs({ pace: 13, acceleration: 12, agility: 11, jumping_reach: 16, heading: 16, strength: 16, tackling: 15 })
-            }
+            { name: "S. 리노", shirt: 12, slot: "WBL", foot: "RIGHT", condition: 61, is_booked: false, face: "", base_attrs: makeAttrs({ pace: 15, acceleration: 15, tackling: 10, marking: 9, positioning: 9 }) },
+            { name: "N. 몰리나", shirt: 16, slot: "WBR", foot: "RIGHT", condition: 63, is_booked: true, face: "", base_attrs: makeAttrs({ pace: 15, acceleration: 15, tackling: 11, marking: 10 }) },
+            { name: "R. 르노르망", shirt: 24, slot: "DC_L", foot: "RIGHT", condition: 80, is_booked: false, face: "", base_attrs: makeAttrs({ jumping_reach: 16, heading: 16, strength: 16, tackling: 15 }) },
+            { name: "J. 히메네스", shirt: 2, slot: "DC_C", foot: "RIGHT", condition: 81, is_booked: false, face: "", base_attrs: makeAttrs({ jumping_reach: 16, heading: 17, strength: 17, tackling: 16 }) },
+            { name: "A. 비첼", shirt: 20, slot: "DC_R", foot: "RIGHT", condition: 69, is_booked: false, face: "", base_attrs: makeAttrs({ pace: 9, acceleration: 9, agility: 10, jumping_reach: 15 }) },
+            { name: "코케", shirt: 6, slot: "DM_C", foot: "RIGHT", condition: 76, is_booked: false, face: "", base_attrs: makeAttrs({ passing: 16 }) },
+            { name: "C. 갤러거", shirt: 4, slot: "MC_L", foot: "RIGHT", condition: 77, is_booked: false, face: "", base_attrs: makeAttrs({ stamina: 17 }) },
+            { name: "R. 데폴", shirt: 5, slot: "MC_R", foot: "RIGHT", condition: 74, is_booked: false, face: "", base_attrs: makeAttrs({ passing: 15 }) }
           ]
         }
       },
       aerial_mismatch_press_trap: {
-        match_minute: 79, home_score: 2, away_score: 1,
-        stats: { my_xg: 1.65, opp_xg: 1.22, my_shots: 12, opp_shots: 9, my_possession: 49 },
+        match_minute: 79, home_score: 2, away_score: 1, my_form: "3-5-2",
+        stats: { my_xg: 1.65, opp_xg: 1.22, my_shots: 12, opp_shots: 9, my_possession: 46, my_pass_accuracy: 72 },
         opponent_team: {
-          team_name: "브라이튼 유스", formation: "4-2-3-1 Build-up",
-          mentality: 4, defensive_line: 4, pressing_intensity: 4, defensive_width: 3,
+          team_name: "브라이튼 유스", formation: "4-2-3-1 High Press",
+          mentality: 4, defensive_line: 4, pressing_intensity: 5, defensive_width: 3,
           players: [
-            {
-              name: "V. 바르코", shirt: 19, slot: "DL", condition: 76, is_booked: false,
-              face: "",
-              base_attrs: makeAttrs({ pace: 14, acceleration: 15, agility: 15, jumping_reach: 7, heading: 7, strength: 8, tackling: 11, marking: 10 })
-            },
-            {
-              name: "T. 램프티", shirt: 2, slot: "DR", condition: 74, is_booked: false,
-              face: "",
-              base_attrs: makeAttrs({ pace: 17, acceleration: 18, agility: 16, jumping_reach: 6, heading: 6, strength: 7, tackling: 11 })
-            },
-            {
-              name: "I. 마르티네스", shirt: 4, slot: "DC_L", condition: 77, is_booked: false,
-              face: "",
-              base_attrs: makeAttrs({ pace: 13, acceleration: 13, agility: 13, jumping_reach: 10, heading: 11, strength: 11, composure: 8, first_touch: 9, decisions: 9, passing: 9 })
-            },
-            {
-              name: "J. 폴 헤케", shirt: 5, slot: "DC_R", condition: 79, is_booked: false,
-              face: "",
-              base_attrs: makeAttrs({ pace: 12, acceleration: 12, agility: 12, jumping_reach: 11, heading: 11, strength: 12, composure: 9, first_touch: 10 })
-            }
+            { name: "V. 바르코", shirt: 19, slot: "DL", foot: "LEFT", condition: 76, is_booked: false, face: "", base_attrs: makeAttrs({ pace: 14, jumping_reach: 7, heading: 7, tackling: 11 }) },
+            { name: "T. 램프티", shirt: 2, slot: "DR", foot: "RIGHT", condition: 74, is_booked: false, face: "", base_attrs: makeAttrs({ pace: 17, jumping_reach: 6, tackling: 11 }) },
+            { name: "I. 마르티네스", shirt: 4, slot: "DC_L", foot: "LEFT", condition: 77, is_booked: false, face: "", base_attrs: makeAttrs({ jumping_reach: 10, heading: 11, composure: 8, first_touch: 9, decisions: 9, passing: 9 }) },
+            { name: "J. 폴 헤케", shirt: 5, slot: "DC_R", foot: "RIGHT", condition: 79, is_booked: false, face: "", base_attrs: makeAttrs({ jumping_reach: 11, composure: 9, first_touch: 10 }) },
+            { name: "C. 발레바", shirt: 20, slot: "DM_L", foot: "LEFT", condition: 79, is_booked: false, face: "", base_attrs: makeAttrs({ tackling: 14 }) },
+            { name: "M. 위퍼", shirt: 27, slot: "DM_R", foot: "RIGHT", condition: 78, is_booked: false, face: "", base_attrs: makeAttrs({ tackling: 14 }) }
           ]
         }
       }
     };
 
-    let currentScenarioId = "high_line_tired_fb";
     let state = null;
 
     function gamma(c) {
@@ -366,111 +318,73 @@
       return +Math.max(0.4, 0.84 - 0.015 * (55 - c)).toFixed(4);
     }
 
-    function applyEffective(team) {
-      team.players.forEach(p => {
+    function applyEffective(list) {
+      list.forEach(p => {
         const g = gamma(p.condition);
         const tg = 0.5 + 0.5 * g;
         const card = p.is_booked ? 0.85 : 1.0;
         const b = p.base_attrs;
-        p.gamma = g;
         p.eff = {
-          pace: +(b.pace * g).toFixed(2),
-          acceleration: +(b.acceleration * g).toFixed(2),
-          agility: +(b.agility * g).toFixed(2),
-          balance: +(b.balance * g).toFixed(2),
+          pace: +(b.pace * g).toFixed(2), acceleration: +(b.acceleration * g).toFixed(2),
+          agility: +(b.agility * g).toFixed(2), balance: +(b.balance * g).toFixed(2),
           jumping_reach: +(b.jumping_reach * (0.65 + 0.35 * g)).toFixed(2),
           strength: +(b.strength * (0.6 + 0.4 * g)).toFixed(2),
-          dribbling: +(b.dribbling * tg).toFixed(2),
-          first_touch: +(b.first_touch * tg).toFixed(2),
-          passing: +(b.passing * tg).toFixed(2),
-          tackling: +(b.tackling * tg * card).toFixed(2),
-          marking: +(b.marking * tg).toFixed(2),
-          heading: +(b.heading * tg).toFixed(2),
-          flair: b.flair,
+          dribbling: +(b.dribbling * tg).toFixed(2), first_touch: +(b.first_touch * tg).toFixed(2),
+          passing: +(b.passing * tg).toFixed(2), tackling: +(b.tackling * tg * card).toFixed(2),
+          marking: +(b.marking * tg).toFixed(2), heading: +(b.heading * tg).toFixed(2), flair: b.flair,
           off_the_ball: +(b.off_the_ball * (0.35 + 0.65 * g)).toFixed(2),
           positioning: +(b.positioning * (0.4 + 0.6 * g)).toFixed(2),
-          anticipation: +(b.anticipation * tg).toFixed(2),
-          decisions: +(b.decisions * tg).toFixed(2),
-          composure: +(b.composure * tg).toFixed(2),
-          concentration: +(b.concentration * g).toFixed(2),
-          bravery: b.bravery
+          anticipation: +(b.anticipation * tg).toFixed(2), decisions: +(b.decisions * tg).toFixed(2),
+          composure: +(b.composure * tg).toFixed(2), concentration: +(b.concentration * g).toFixed(2), bravery: b.bravery
         };
       });
     }
 
-    function pick(players, slots, fb) {
-      let r = players.filter(p => slots.includes(p.slot));
-      if (!r.length) r = players.filter(p => fb.includes(p.slot));
-      return r.length ? r : [players[0]];
-    }
+    const LEFT_S = new Set(["DL", "WBL", "ML", "AML"]);
+    const RIGHT_S = new Set(["DR", "WBR", "MR", "AMR"]);
+    const MID_S = new Set(["DM_L", "DM_C", "DM_R", "MC_L", "MC_C", "MC_R", "AMC"]);
+    const cnt = (arr, s) => arr.filter(p => s.has(p.slot)).length;
+    const pick = (arr, slots, fb) => { let r = arr.filter(p => slots.includes(p.slot)); if (!r.length) r = arr.filter(p => fb.includes(p.slot)); return r.length ? r : [arr[0]]; };
+    const avg = (arr, k) => arr.reduce((s, p) => s + p.eff[k], 0) / arr.length;
+    const sig = (x, k) => +(100 / (1 + Math.exp(-k * x))).toFixed(1);
 
-    function avg(players, k) {
-      return players.reduce((s, p) => s + p.eff[k], 0) / players.length;
-    }
+    function computeAll(snap) {
+      applyEffective(snap.my_team.players);
+      applyEffective(snap.my_team.bench);
+      applyEffective(snap.opponent_team.players);
 
-    function sig(x, k) {
-      return +(100 / (1 + Math.exp(-k * x))).toFixed(1);
-    }
+      const my = snap.my_team, opp = snap.opponent_team, st = snap.stats, active = my.active;
+      const min = snap.match_minute, scoreDiff = snap.home_score - snap.away_score;
 
-    function computeAnalysis(snap) {
-      applyEffective(snap.my_team);
-      applyEffective(snap.opponent_team);
-
-      const my = snap.my_team;
-      const opp = snap.opponent_team;
-      const st = snap.stats;
-      const min = snap.match_minute;
-      const scoreDiff = snap.home_score - snap.away_score;
-
-      // 1. Context Diagnosis
       const xgDiff = +(st.my_xg - st.opp_xg).toFixed(2);
       const shotQuality = +(st.my_xg / Math.max(1, st.my_shots)).toFixed(3);
-      const counterThreat = +Math.max(10, Math.min(95,
-        (my.defensive_line - 2) * 14 + (opp.mentality - 2) * 8 + st.opp_xg * 18 + (st.my_possession >= 58 ? 10 : 0)
-      )).toFixed(1);
+      const counterThreat = +Math.max(10, Math.min(95, (my.defensive_line - 2) * 14 + (opp.mentality - 2) * 8 + st.opp_xg * 18 + (st.my_possession >= 58 ? 10 : 0))).toFixed(1);
 
-      let phase = "BREAK_DEADLOCK", phaseKr = "균형 깨기 (승부처)", phaseStrat = "팀 밸런스를 유지하며 상대 최대 균열 1~2곳만 집중 공략하세요.";
-      if (scoreDiff >= 1 && min >= 72) {
-        phase = "LOCK_DOWN"; phaseKr = "막판 리드 잠그기"; phaseStrat = "추가 득점보다 실점 0이 승률 기대값이 훨씬 높습니다.";
-      } else if (scoreDiff >= 1) {
-        phase = "PROTECT_LEAD"; phaseKr = "리드 관리 (안정 우위)"; phaseStrat = "무리한 전진을 피하고 저리스크 약점 1곳만 노리세요.";
-      } else if (scoreDiff <= -1) {
-        phase = "CHASE_GOAL"; phaseKr = "동점/역전 추격전"; phaseStrat = "리스크를 감수하더라도 기대 득점(xG)을 최대로 끌어올리세요.";
-      }
+      let phase = "BREAK_DEADLOCK", phaseKr = "균형 깨기 (승부처)", phaseStrat = "수적 우위(프리맨) + 능력치 우위 중 순기대값이 가장 큰 1~2개만 실행하세요.";
+      if (scoreDiff >= 1 && min >= 72) { phase = "LOCK_DOWN"; phaseKr = "막판 리드 잠그기"; phaseStrat = "실점 0이 최우선입니다. 불필요한 공격 지침을 끄고 안정적으로 닫으세요."; }
+      else if (scoreDiff >= 1) { phase = "PROTECT_LEAD"; phaseKr = "리드 관리"; phaseStrat = "무리한 전진은 피하고 저리스크 수적 우위·교체·대응 지시로 굳히세요."; }
+      else if (scoreDiff <= -1) { phase = "CHASE_GOAL"; phaseKr = "동점/역전 추격전"; phaseStrat = "리스크를 감수하고 기대 득점(xG)을 최대로 올리세요."; }
 
-      // 2. Spatial Zones
-      const oppCbCount = opp.players.filter(p => ["DC_L", "DC_C", "DC_R"].includes(p.slot)).length;
-      const hasWideFb = opp.players.some(p => ["DL", "DR"].includes(p.slot));
-      const flankMult = +(1 + (3 - opp.defensive_width) * 0.12 + (!hasWideFb ? 0.1 : 0)).toFixed(2);
-      const centerMult = +(1 - (oppCbCount >= 3 ? 0.12 : 0) + (opp.defensive_width - 3) * 0.1).toFixed(2);
-      const behindMult = +(0.7 + 0.15 * opp.defensive_line).toFixed(2);
+      // Numerical Overloads (Formation-Agnostic)
+      const overloads = [
+        { id: "midfield_core", name: "중원", myC: cnt(my.players, MID_S), oppC: cnt(opp.players, MID_S) },
+        { id: "right_wing", name: "우측", myC: cnt(my.players, RIGHT_S), oppC: cnt(opp.players, LEFT_S) },
+        { id: "left_wing", name: "좌측", myC: cnt(my.players, LEFT_S), oppC: cnt(opp.players, RIGHT_S) }
+      ].map(o => ({ ...o, diff: o.myC - o.oppC }));
+      const ovMap = Object.fromEntries(overloads.map(o => [o.id, o]));
 
-      const zoneDefs = [
-        { id: "behind_line", name: "수비 라인 뒷공간", att: ["ST_C", "AML", "AMR"], def: ["DC_L", "DC_C", "DC_R", "DL", "DR"], mult: behindMult, bonus: (opp.defensive_line - 3) * 0.65 },
-        { id: "right_flank", name: "우측 측면 (vs 상대 좌측)", att: ["AMR"], def: ["DL", "WBL"], mult: flankMult, bonus: !opp.players.some(p => p.slot === "DL") ? 0.8 : 0 },
-        { id: "left_flank", name: "좌측 측면 (vs 상대 우측)", att: ["AML"], def: ["DR", "WBR"], mult: flankMult, bonus: !opp.players.some(p => p.slot === "DR") ? 0.8 : 0 },
-        { id: "center_zone14", name: "중앙 2선 (Zone 14)", att: ["AMC", "ST_C"], def: ["DC_C", "DC_L", "DC_R"], mult: centerMult, bonus: oppCbCount >= 3 ? -1.2 : 0 }
-      ];
+      // Behind line SVS
+      const attB = pick(my.players, ["ST_C", "ST_L", "ST_R", "AML", "AMR"], ["MC_R"]);
+      const defB = pick(opp.players, ["DC_L", "DC_C", "DC_R", "DL", "DR"], ["MC_L"]);
+      const dvB = +((0.55 * avg(attB, "acceleration") + 0.45 * avg(attB, "pace")) - (0.55 * avg(defB, "acceleration") + 0.45 * avg(defB, "pace"))).toFixed(2);
+      const dmB = +((0.60 * avg(attB, "off_the_ball") + 0.40 * avg(attB, "anticipation")) - (0.50 * avg(defB, "positioning") + 0.30 * avg(defB, "concentration") + 0.20 * avg(defB, "decisions"))).toFixed(2);
+      const behindSvs = Math.max(0, Math.min(100, +(50 + 4.5 * (0.45 * dvB + 0.35 * dmB + (opp.defensive_line - 3) * 0.65) * (0.7 + 0.15 * opp.defensive_line)).toFixed(1)));
 
-      const zones = zoneDefs.map(z => {
-        const atts = pick(my.players, z.att, ["ST_C"]);
-        const defs = pick(opp.players, z.def, ["DC_L"]);
-        const dv = +((0.55 * avg(atts, "acceleration") + 0.45 * avg(atts, "pace")) - (0.55 * avg(defs, "acceleration") + 0.45 * avg(defs, "pace"))).toFixed(2);
-        const dm = +((0.60 * avg(atts, "off_the_ball") + 0.40 * avg(atts, "anticipation")) - (0.50 * avg(defs, "positioning") + 0.30 * avg(defs, "concentration") + 0.20 * avg(defs, "decisions"))).toFixed(2);
-        const da = +((0.60 * avg(atts, "agility") + 0.40 * avg(atts, "balance")) - (0.65 * avg(defs, "agility") + 0.35 * avg(defs, "balance"))).toFixed(2);
-        const svs = Math.max(0, Math.min(100, +(50 + 4.5 * (0.45 * dv + 0.35 * dm + 0.20 * da + z.bonus) * z.mult).toFixed(1)));
-        return { ...z, svs, dv, dm, da };
-      });
-      const zMap = Object.fromEntries(zones.map(z => [z.id, z]));
-      const primaryZone = [...zones].sort((a, b) => b.svs - a.svs)[0];
-
-      // 3. Key 1v1 Matchups
+      // Key 1v1 Matchups
       const pairs = [
-        { id: "right_wing_1v1", label: "우측 윙어 vs 상대 좌측 수비", att: pick(my.players, ["AMR"], ["ST_C"])[0], dfn: pick(opp.players, ["DL", "WBL"], ["DC_L"])[0] },
-        { id: "striker_vs_lcb", label: "스트라이커 vs 상대 좌측 센터백", att: pick(my.players, ["ST_C"], ["AML"])[0], dfn: pick(opp.players, ["DC_L", "DC_C"], ["DL"])[0] },
-        { id: "left_wing_1v1", label: "좌측 윙어 vs 상대 우측 수비", att: pick(my.players, ["AML"], ["ST_C"])[0], dfn: pick(opp.players, ["DR", "WBR"], ["DC_R"])[0] }
+        { id: "right_wing_1v1", att: pick(my.players, ["AMR", "MR", "WBR", "ST_R"], ["MC_R"])[0], dfn: pick(opp.players, ["DL", "WBL"], ["DC_L"])[0] },
+        { id: "striker_vs_lcb", att: pick(my.players, ["ST_C", "ST_L", "ST_R"], ["AMR"])[0], dfn: pick(opp.players, ["DC_L", "DC_C"], ["DL"])[0] }
       ];
-
       const matchups = pairs.map(pr => {
         const a = pr.att.eff, d = pr.dfn.eff;
         const pDri = sig((0.35 * a.dribbling + 0.25 * a.acceleration + 0.20 * a.agility + 0.20 * a.flair) - (0.35 * d.tackling + 0.25 * d.marking + 0.20 * d.positioning + 0.20 * d.agility), 0.28);
@@ -480,339 +394,319 @@
         return { ...pr, pDri, pAir, pTrap, agiDiff };
       });
 
-      // 4. Net-EV Candidate Scoring (Strict TOP 2)
-      const riskWeight = { LOCK_DOWN: 1.85, PROTECT_LEAD: 1.25, BREAK_DEADLOCK: 0.90, CHASE_GOAL: 0.45 }[phase];
-      const attWeight = { LOCK_DOWN: 0.35, PROTECT_LEAD: 0.75, BREAK_DEADLOCK: 1.05, CHASE_GOAL: 1.35 }[phase];
-      const candidates = [];
-
-      function addCand(id, group, cat, title, badges, reason, gain, rawRisk) {
-        const risk = +(rawRisk * riskWeight).toFixed(1);
+      // Integrated Net EV Candidates
+      const riskW = { LOCK_DOWN: 1.85, PROTECT_LEAD: 1.25, BREAK_DEADLOCK: 0.90, CHASE_GOAL: 0.45 }[phase];
+      const attW = { LOCK_DOWN: 0.35, PROTECT_LEAD: 0.75, BREAK_DEADLOCK: 1.05, CHASE_GOAL: 1.35 }[phase];
+      const cands = [];
+      const add = (id, group, cat, title, badges, reason, gain, rawRisk) => {
+        const risk = +(rawRisk * riskW).toFixed(1);
         const netEv = +(gain - risk).toFixed(1);
         if (netEv <= 4) return;
-        candidates.push({ id, group, cat, title, badges, reason, gain: +gain.toFixed(1), risk, netEv });
+        cands.push({ id, group, cat, title, badges, reason, gain: +gain.toFixed(1), risk, netEv });
+      };
+
+      // 1. Symptom & Delta OFF
+      if (st.my_pass_accuracy < 77 && opp.pressing_intensity >= 4 && active.play_out_of_defence) {
+        add("SYM-01", "buildup", "이상 징후 처방", `빌드업 압박 붕괴 (패스 ${st.my_pass_accuracy}%) → 짧은 빌드업 해제`,
+          ["[OFF] 수비 진영 짧은 빌드업 끄기", "[TI] 패스 길이: 표준/다소 길게"],
+          `상대 강한 압박(${opp.pressing_intensity}/5)에 패스 성공률이 ${st.my_pass_accuracy}%로 급락했습니다. 1차 압박을 넘겨야 실점을 막습니다.`,
+          34 + (78 - st.my_pass_accuracy) * 1.4, 4);
+      }
+      if (opp.defensive_line <= 2 && active.pass_into_space) {
+        add("DLT-01", "tempo_directness", "지침 수정 (OFF)", "낮은 블록 상대로 켜진 [공간으로 패스하라] 즉시 해제",
+          ["[OFF] 공간으로 패스하라 끄기", "[TI] 패스 길이: 짧게 유지"],
+          "상대 수비 라인이 낮아 뒷공간이 없는데 공간 패스가 켜져 있어 턴오버만 급증하고 있습니다.", 30, 2);
+      }
+      if (st.my_shots >= 8 && shotQuality < 0.095 && !active.work_ball_into_box && phase !== "LOCK_DOWN") {
+        add("GM-03", "box_entry", "팀 지시 (TI)", "중거리 난사 차단 → [페널티 박스 안으로 공 투입]",
+          ["[ON] 페널티 박스 안으로 공 투입", "[PI] 미드필더: 슈팅 자제"],
+          `슈팅 ${st.my_shots}개 대비 xG ${st.my_xg}(슈팅당 ${shotQuality})로 낮습니다. 박스 안 찬스만 만들게 하세요.`,
+          (28 + (0.10 - shotQuality) * 180) * attW, 4.5);
       }
 
+      // 2. Game Management
       if (phase === "LOCK_DOWN") {
-        addCand("GM-01", "game_mgmt", "경기 운영", `리드 잠그기: 라인 1칸 내리고 템포 낮추기 (${min}' ${snap.home_score}:${snap.away_score})`,
-          ["성향: 균형/신중", "시간 끌기: 가끔", "수비 라인 1칸 낮추기"],
-          `남은 시간 ${Math.max(1, 90 - min)}분. 추가골보다 역습 위험(${counterThreat}) 차단이 승률 기대값이 압도적으로 높습니다.`,
+        add("GM-01", "game_mgmt", "경기 운영", `리드 잠그기: 라인 1칸 내리고 안정 운영 (${min}' ${snap.home_score}:${snap.away_score})`,
+          ["[TI] 성향: 균형/신중", "[TI] 시간 끌기: 가끔", "[TI] 수비 라인 1칸 낮추기"],
+          `남은 시간 ${Math.max(1, 90 - min)}분. 추가골보다 역습 위험(${counterThreat}) 차단이 승률 기대값이 압도적입니다.`,
           38 + Math.max(0, (min - 72) * 0.8) + counterThreat * 0.15, 3);
-      } else if (phase === "PROTECT_LEAD" && (counterThreat >= 58 || st.opp_xg >= st.my_xg)) {
-        addCand("GM-02", "game_mgmt", "경기 운영", "리드 방어: 오버래핑 해제 & 전환 시 재정비",
-          ["역습 시 재정비 (Regroup)", "풀백 오버래핑 해제"],
-          `앞서고 있으나 상대 xG(${st.opp_xg})와 역습 위험(${counterThreat})이 높습니다. 수비 전환 안정성을 확보하세요.`,
-          26 + (counterThreat - 50) * 0.35, 4);
+      } else if (phase === "CHASE_GOAL" && min >= 62 && xgDiff <= 0.15) {
+        add("GM-04", "game_mgmt", "경기 운영", `추격 기어 올리기: 공격적 전환 & 템포 가속 (${min}')`,
+          ["[TI] 성향: 공격적", "[TI] 템포: 다소 빠르게"],
+          `후반 ${min}분 뒤지고 있어 리스크를 감수하고 공격 빈도를 높일 시점입니다.`, 32 + Math.max(0, (min - 62) * 0.6), 14);
       }
 
-      if (st.my_shots >= 8 && shotQuality < 0.095 && phase !== "LOCK_DOWN") {
-        addCand("GM-03", "box_entry", "팀 지시 (TI)", "중거리 난사 차단 → [페널티 박스 안으로 공 투입]",
-          ["페널티 박스 안으로 공 투입", "템포: 1단계 낮추기"],
-          `슈팅 ${st.my_shots}개 대비 xG ${st.my_xg}(슈팅당 ${shotQuality})로 질이 낮습니다. 확실한 박스 찬스만 만들게 하세요.`,
-          (28 + (0.10 - shotQuality) * 180) * attWeight, 4.5);
+      // 3. Numerical Overloads (Formation-Agnostic!)
+      const midOv = ovMap.midfield_core;
+      if (midOv.diff >= 1 && !active.focus_middle) {
+        const fm = my.players.find(p => ["AMC", "MC_R", "MC_L", "DM_C"].includes(p.slot));
+        add("OV-MID", "overload_focus", "수적 우위 · PI", `중원 수적 우위 (${midOv.myC} vs ${midOv.oppC}) → 프리맨 중앙 지배`,
+          ["[ON] 중앙 집중 공략", `[PI] ${fm ? fm.name : '프리맨'}: 더 앞으로 전진 · 위험 감수 패스`],
+          `포메이션 상성으로 중원에서 ${midOv.myC} 대 ${midOv.oppC}(+${midOv.diff}) 프리맨이 열립니다. 능력치와 무관하게 중앙 삼각 패스로 지배하세요.`,
+          (25 + midOv.diff * 11) * attW, 4.5);
       }
 
-      if (phase === "CHASE_GOAL" && min >= 62 && xgDiff <= 0.15) {
-        addCand("GM-04", "game_mgmt", "경기 운영", `추격 기어 올리기: 공격적 전환 & 템포 가속 (${min}')`,
-          ["성향: 공격적", "템포: 다소 빠르게", "전방 압박 +1"],
-          `후반 ${min}분 뒤지고 있으며 xG 격차(${xgDiff >= 0 ? '+' : ''}${xgDiff})에서도 압도하지 못하고 있습니다.`,
-          32 + Math.max(0, (min - 62) * 0.6), 14);
+      const rwOv = ovMap.right_wing;
+      if (rwOv.diff >= 1) {
+        const w = my.players.find(p => ["AMR", "MR"].includes(p.slot));
+        const piStr = w && w.foot === "LEFT" ? `[PI] ${w.name}(왼발): 안으로 좁히기 → 풀백 오버랩 개방` : `[PI] 측면 윙어: 넓게 벌리기`;
+        add("OV-RW", "flank_focus", "수적 우위 · PI", `우측 수적 우위 (${rwOv.myC} vs ${rwOv.oppC}) → 2:1 측면 고립 공략`,
+          ["[ON] 우측 측면 집중 공략", "[ON] 우측 오버래핑", piStr],
+          `상대 좌측 수비가 ${rwOv.oppC}명뿐이라 구조적으로 ${rwOv.myC} 대 ${rwOv.oppC} 오버로드가 발생합니다.`,
+          (24 + rwOv.diff * 12) * attW, 7);
       }
 
-      // Wing 1v1 Bleed
-      const wings = matchups.filter(m => m.id.includes("wing"));
-      const bestWing = wings.sort((a, b) => b.pDri - a.pDri)[0];
-      if (bestWing && (bestWing.dfn.condition <= 70 || bestWing.dfn.is_booked) && bestWing.pDri >= 66) {
-        const sideKr = bestWing.id === "right_wing_1v1" ? "우측" : "좌측";
-        const tag = `체력 ${bestWing.dfn.condition}%` + (bestWing.dfn.is_booked ? " + 🟨경고" : "");
-        const g = ((bestWing.pDri - 52) * 1.15 + (75 - Math.min(75, bestWing.dfn.condition)) * 0.45 + (bestWing.dfn.is_booked ? 6 : 0)) * attWeight;
-        addCand("R-03", "flank_focus", "유혈 지점 공략", `${sideKr} 집중 공략: ${bestWing.dfn.name}(${tag}) 1:1 격파`,
-          [`${sideKr} 측면 집중 공략`, `${bestWing.att.name}: 드리블 더 많이`],
-          `${bestWing.dfn.name}의 실효 수비력이 급락해 ${bestWing.att.name}의 1:1 돌파 기대 확률이 ${bestWing.pDri}%입니다.`,
-          g, 6);
+      // 4. 1v1 Wing Bleed + Footedness PI
+      const wm = matchups[0];
+      if (wm && (wm.dfn.condition <= 70 || wm.dfn.is_booked) && wm.pDri >= 66) {
+        const tag = `체력 ${wm.dfn.condition}%` + (wm.dfn.is_booked ? " + 🟨경고" : "");
+        const piMove = wm.att.foot === "LEFT" ? "안으로 접으며 드리블 더 많이" : "터치라인 돌파 · 드리블 더 많이";
+        add("R-03", "flank_focus", "유혈 지점 · PI", `우측 유혈 지점: ${wm.dfn.name}(${tag}) 1:1 집중 돌파`,
+          ["[ON] 우측 측면 집중 공략", `[PI] ${wm.att.name}(${wm.att.foot === 'LEFT' ? '왼발' : '오른발'}): ${piMove}`],
+          `${wm.dfn.name}의 실효 수비력이 급락해 ${wm.att.name}의 돌파 기대 확률이 ${wm.pDri}%입니다.`,
+          ((wm.pDri - 52) * 1.15 + (75 - Math.min(75, wm.dfn.condition)) * 0.45 + (wm.dfn.is_booked ? 6 : 0)) * attW, 5.5);
       }
 
-      // High line behind space
-      const behind = zMap.behind_line;
-      if (opp.defensive_line >= 4 && behind.svs >= 68) {
-        addCand("R-02", "tempo_directness", "팀 지시 (TI)", "높은 수비라인 뒷공간 저격 → [공간으로 패스하라]",
-          ["공간으로 패스하라", "패스 길이: 혼합"],
-          `상대 수비 라인(${opp.defensive_line}/5)이 높고 우리 속도 우위(ΔV +${behind.dv})가 커 스루패스 기대값이 높습니다.`,
-          ((behind.svs - 50) * 1.05 + behind.dv * 1.8) * attWeight, 9);
+      // High line space
+      if (opp.defensive_line >= 4 && behindSvs >= 68 && !active.pass_into_space) {
+        add("R-02", "tempo_directness", "팀 지시 (TI)", "높은 수비라인 뒷공간 저격 → [공간으로 패스하라]",
+          ["[ON] 공간으로 패스하라", "[PI] 공격수: 수비 라인 침투"],
+          `상대 라인(${opp.defensive_line}/5)이 높고 속도 우위(ΔV +${dvB})가 확실합니다.`,
+          ((behindSvs - 50) * 1.05 + dvB * 1.8) * attW, 8.5);
       }
 
-      // Central congestion bypass
-      const bestFlank = zMap.right_flank.svs >= zMap.left_flank.svs ? zMap.right_flank : zMap.left_flank;
-      const flankKr = bestFlank.id === "right_flank" ? "우측 측면" : "좌측 측면";
-      if ((opp.defensive_width <= 2 || oppCbCount >= 3 || zMap.center_zone14.svs <= 45) && bestFlank.svs >= 64) {
-        addCand("R-01", "flank_focus", "팀 지시 (TI)", `중앙 밀집 우회 → 공격 폭 넓히고 [${flankKr} 집중]`,
-          ["공격 폭: 다소 넓게", `${flankKr} 집중 공략`],
-          `상대가 중앙을 좁혀 막고 있어(중앙 SVS ${zMap.center_zone14.svs}) 빈 공간이 큰 ${flankKr}(SVS ${bestFlank.svs}) 공략이 유리합니다.`,
-          ((bestFlank.svs - 50) * 0.95 + (55 - Math.min(55, zMap.center_zone14.svs)) * 0.4) * attWeight, 8);
+      // Opposition Instruction (OI) with Footedness
+      const trapM = [...matchups].sort((a, b) => b.pTrap - a.pTrap)[0];
+      if (trapM && trapM.pTrap >= 68) {
+        const footDir = trapM.dfn.foot === "LEFT" ? "오른발(약발) 유도" : "왼발(약발) 유도";
+        add("R-06", "opp_press", "상대 지침 (OI)", `[상대 지침 OI] ${trapM.dfn.name} 집중 압박 & ${footDir}`,
+          [`[OI] ${trapM.dfn.name}: 항상 압박`, `[OI] ${footDir} · 태클 강하게`],
+          `침착성·퍼스트터치가 취약해 압박 시 빌드업 턴오버 유발 확률이 ${trapM.pTrap}%입니다.`,
+          (trapM.pTrap - 50) * 0.98 * (phase === "LOCK_DOWN" ? 0.75 : 1.0), 6.5);
       }
 
-      // Crossing optimization
-      const stM = matchups.find(m => m.id === "striker_vs_lcb");
-      if (stM) {
-        if (stM.pAir <= 44 && stM.agiDiff >= 1.8) {
-          addCand("R-04", "crossing", "팀 지시 (TI)", "장신 센터백 무력화 → [낮은 크로스] 전환",
-            ["크로스 유형: 낮은 크로스"],
-            `공중볼 승률은 ${stM.pAir}%로 열세지만 민첩성 우위(ΔA +${stM.agiDiff})가 커 땅볼 크로스가 압도적으로 유리합니다.`,
-            ((50 - stM.pAir) * 0.95 + stM.agiDiff * 2.5) * attWeight, 3);
-        } else if (stM.pAir >= 66) {
-          addCand("R-05", "crossing", "팀 지시 (TI)", "제공권 압도 → [높은 크로스] & [일찍 크로스]",
-            ["크로스 유형: 높은 크로스", "일찍 크로스를 올려라"],
-            `상대 수비진 대비 공중볼 승률이 ${stM.pAir}%로 압도적입니다.`,
-            (stM.pAir - 50) * 1.15 * attWeight, 4.5);
+      // 5. Bench Substitution Integrated Net EV!
+      if (min >= 50) {
+        const tiredDl = my.players.find(p => ["DL", "WBL"].includes(p.slot) && p.condition <= 70);
+        const subDl = my.bench.find(b => b.slot === "DL");
+        if (tiredDl && subDl) {
+          const sP = 0.35 * (tiredDl.eff.pace + tiredDl.eff.acceleration) / 2 + 0.35 * (tiredDl.eff.dribbling + tiredDl.eff.passing + tiredDl.eff.tackling) / 3 + 0.30 * (tiredDl.eff.agility + tiredDl.eff.decisions) / 2;
+          const bP = 0.35 * (subDl.eff.pace + subDl.eff.acceleration) / 2 + 0.35 * (subDl.eff.dribbling + subDl.eff.passing + subDl.eff.tackling) / 3 + 0.30 * (subDl.eff.agility + subDl.eff.decisions) / 2;
+          let subGain = (bP - sP) * 9 + (subDl.condition - tiredDl.condition) * 0.45 + (tiredDl.is_booked ? 8 : 0);
+          if (phase === "LOCK_DOWN") subGain *= 1.15;
+          add("SUB-01", "substitution", "벤치 교체 (SUB)", `[교체 추천] ${tiredDl.name}(체력 ${tiredDl.condition}%${tiredDl.is_booked ? '·🟨' : ''}) OUT → ${subDl.name} IN`,
+            [`[교체] ${tiredDl.slot} ${tiredDl.name} ↔ ${subDl.name}(체력 100%)`],
+            `${tiredDl.name}의 체력 저하·경고로 수비 구멍 위험이 큽니다. 신선한 ${subDl.name}(실효 파워 +${(bP - sP).toFixed(1)}) 투입이 전술 변경만큼 효과적입니다.`,
+            subGain, 2);
         }
       }
 
-      // Press trap
-      const trapM = [...matchups].sort((a, b) => b.pTrap - a.pTrap)[0];
-      if (trapM && trapM.pTrap >= 68) {
-        addCand("R-06", "opp_press", "상대 대응 (OI)", `압박 트랩: ${trapM.dfn.name} 집중 압박 & 약발 유도`,
-          [`${trapM.dfn.name}: 항상 압박`, "약발로 유도"],
-          `침착성·퍼스트터치가 취약해 압박 시 빌드업 턴오버 유발 확률이 ${trapM.pTrap}%입니다.`,
-          (trapM.pTrap - 50) * 0.95 * (phase === "LOCK_DOWN" ? 0.7 : 1.0), 7);
-      }
-
-      candidates.sort((a, b) => b.netEv - a.netEv);
+      cands.sort((a, b) => b.netEv - a.netEv);
       const bestMoves = [];
-      const usedGroups = new Set();
-      for (const c of candidates) {
-        if (usedGroups.has(c.group)) continue;
-        usedGroups.add(c.group);
+      const used = new Set();
+      for (const c of cands) {
+        if (used.has(c.group)) continue;
+        used.add(c.group);
         bestMoves.push(c);
         if (bestMoves.length >= 2) break;
       }
 
       // Avoid Warning
-      let avoid = { title: "전술 지침 3개 이상 동시 변경 금지", reason: "충돌하는 지침을 겹쳐 켜면 팀 밸런스와 선수 판단력이 무너집니다." };
-      if (phase === "LOCK_DOWN") {
-        avoid = { title: "풀백 오버래핑 / 매우 높은 수비 라인 유지 금지", reason: `후반 ${min}분 리드 상황에서 뒷공간 1번만 열리면 승점 2점을 잃습니다.` };
-      } else if (opp.defensive_line <= 2) {
-        avoid = { title: "'공간으로 패스하라' 체크 금지", reason: "상대 수비 라인이 낮아 뒷공간이 없습니다. 패스 미스와 턴오버만 급증합니다." };
-      } else if (stM && stM.pAir <= 42) {
-        avoid = { title: "높은 크로스 / 단순 얼리 크로스 금지", reason: `상대 센터백 제공권에 완패 중(승률 ${stM.pAir}%)입니다. 뜬공은 곧 공격권 헌납입니다.` };
-      }
+      let avoid = { title: "전술 지침 3개 이상 동시 변경 금지", reason: "상충하는 지침을 겹쳐 켜면 팀 형태와 선수 판단력이 무너집니다." };
+      if (phase === "LOCK_DOWN") avoid = { title: "풀백 오버래핑 / 매우 높은 수비 라인 유지 금지", reason: `후반 ${min}분 리드 상황에서 뒷공간 1번만 열리면 승점 2점을 잃습니다.` };
+      else if (opp.defensive_line <= 2 && active.pass_into_space) avoid = { title: "즉시 해제: 현재 켜진 '공간으로 패스하라'는 턴오버 원인", reason: "상대 라인이 낮아 뒷공간이 없습니다. 지금 켜두면 패스 미스만 급증합니다." };
+      else if (midOv.diff <= -1) avoid = { title: `중앙 짧은 패스 고집 금지 (중원 ${midOv.myC} vs ${midOv.oppC} 수적 열세)`, reason: "중원 숫자가 밀려 압박에 갇힙니다. 측면으로 우회하세요." };
+      else if (matchups[1] && matchups[1].pAir <= 42) avoid = { title: "높은 크로스 / 단순 얼리 크로스 금지", reason: `상대 센터백 제공권에 완패 중(승률 ${matchups[1].pAir}%)입니다.` };
 
-      return { phase, phaseKr, phaseStrat, xgDiff, shotQuality, counterThreat, primaryZone, matchups, bestMoves, avoid };
+      return { phase, phaseKr, phaseStrat, overloads, matchups, bestMoves, avoid };
     }
 
-    function avatarUrl(player, bgHex) {
-      if (player.face) return player.face;
-      return `https://ui-avatars.com/api/?name=${encodeURIComponent(player.name)}&background=${bgHex}&color=fff&size=96&bold=true`;
+    function avatar(p, bg) {
+      return p.face || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.name)}&background=${bg}&color=fff&size=96&bold=true`;
+    }
+
+    function renderPitchRows(players, isOpp) {
+      const att = players.filter(p => ["ST_L", "ST_C", "ST_R", "AML", "AMR"].includes(p.slot));
+      const mid = players.filter(p => ["AMC", "ML", "MC_L", "MC_C", "MC_R", "MR", "DM_L", "DM_C", "DM_R"].includes(p.slot));
+      const def = players.filter(p => ["DL", "WBL", "DC_L", "DC_C", "DC_R", "DR", "WBR"].includes(p.slot));
+      const rows = isOpp ? [def, mid, att] : [att, mid, def];
+
+      return rows.map(row => `
+        <div class="flex justify-around items-center">
+          ${row.slice(0, 5).map(p => {
+            const bleed = p.condition <= 70 || p.is_booked;
+            const dotCls = isOpp
+              ? (bleed ? "bg-rose-600 text-white border-2 border-amber-300" : "bg-slate-700 text-white")
+              : (bleed ? "bg-amber-500 text-slate-950 border-2 border-rose-400" : "bg-emerald-500 text-slate-950");
+            return `
+              <div class="text-center">
+                <div class="w-7 h-7 mx-auto rounded-full ${dotCls} font-black text-[11px] flex items-center justify-center">${p.shirt}</div>
+                <div class="text-[10px] font-bold text-slate-200 mt-0.5 truncate max-w-[54px]">${p.name.split(' ').pop()}${p.is_booked ? '🟨' : ''}</div>
+                <div class="text-[9px] ${p.condition <= 70 ? 'text-rose-400 font-bold' : 'text-slate-400'}">${p.slot} · ${p.condition}%</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
     }
 
     function render() {
-      const res = computeAnalysis(state);
-      const opp = state.opponent_team;
-      const my = state.my_team;
+      const res = computeAll(state);
+      const my = state.my_team, opp = state.opponent_team;
 
-      // Header
       document.getElementById("myTeamName").textContent = my.team_name;
       document.getElementById("oppTeamName").textContent = opp.team_name;
       document.getElementById("clockText").textContent = `${state.match_minute}'`;
       document.getElementById("scoreText").textContent = `${state.home_score} : ${state.away_score}`;
-      document.getElementById("xgText").textContent = `xG ${state.stats.my_xg.toFixed(2)} - ${state.stats.opp_xg.toFixed(2)}`;
-      document.getElementById("counterRiskText").textContent = `역습위험 ${res.counterThreat}`;
+      document.getElementById("xgText").textContent = `xG ${state.stats.my_xg.toFixed(2)}-${state.stats.opp_xg.toFixed(2)}`;
+      document.getElementById("passAccText").textContent = `패스 ${state.stats.my_pass_accuracy}%`;
+      document.getElementById("passAccText").className = state.stats.my_pass_accuracy < 77 ? "font-mono font-bold text-rose-400" : "font-mono text-slate-400";
 
       const pBadge = document.getElementById("phaseBadge");
       pBadge.textContent = res.phaseKr;
-      const phaseColor = {
-        LOCK_DOWN: "bg-sky-500/20 text-sky-300 border-sky-500/40",
-        PROTECT_LEAD: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
-        CHASE_GOAL: "bg-rose-500/20 text-rose-300 border-rose-500/40",
-        BREAK_DEADLOCK: "bg-amber-500/20 text-amber-300 border-amber-500/40"
-      }[res.phase];
-      pBadge.className = `text-xs font-bold px-2.5 py-0.5 rounded-full border ${phaseColor}`;
+      const pCls = { LOCK_DOWN: "bg-sky-500/20 text-sky-300 border-sky-500/40", PROTECT_LEAD: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", CHASE_GOAL: "bg-rose-500/20 text-rose-300 border-rose-500/40", BREAK_DEADLOCK: "bg-amber-500/20 text-amber-300 border-amber-500/40" }[res.phase];
+      pBadge.className = `text-xs font-bold px-2.5 py-0.5 rounded-full border ${pCls}`;
       document.getElementById("phaseStrategyText").textContent = res.phaseStrat;
 
       // Best Moves TOP 2
-      const grid = document.getElementById("bestMovesGrid");
-      grid.innerHTML = res.bestMoves.map((m, idx) => {
+      document.getElementById("bestMovesGrid").innerHTML = res.bestMoves.map((m, idx) => {
         const isFirst = idx === 0;
-        const borderCls = isFirst ? "border-emerald-500/60 bg-gradient-to-br from-emerald-950/35 to-slate-900/95" : "border-slate-700/90 bg-slate-900/90";
-        const rankCls = isFirst ? "bg-emerald-400 text-slate-950" : "bg-sky-400/20 text-sky-300 border border-sky-400/40";
         return `
-          <div class="rounded-2xl border ${borderCls} p-4 flex flex-col gap-3">
+          <div class="rounded-2xl border ${isFirst ? 'border-emerald-500/60 bg-gradient-to-br from-emerald-950/35 to-slate-900/95' : 'border-slate-700/90 bg-slate-900/90'} p-4 flex flex-col gap-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="text-xs font-black px-2 py-0.5 rounded-md ${rankCls}">최선의 수 #${idx + 1}</span>
-                <span class="text-xs text-slate-400 font-semibold">${m.cat}</span>
+                <span class="text-xs font-black px-2 py-0.5 rounded-md ${isFirst ? 'bg-emerald-400 text-slate-950' : 'bg-sky-400/20 text-sky-300 border border-sky-400/40'}">최선의 수 #${idx + 1}</span>
+                <span class="text-xs text-slate-300 font-semibold">${m.cat}</span>
               </div>
-              <div class="text-xs font-mono flex items-center gap-2">
-                <span class="text-emerald-400 font-extrabold">순기대값 +${m.netEv}</span>
-                <span class="text-slate-500 text-[11px]">(이득 ${m.gain} − 리스크 ${m.risk})</span>
+              <div class="text-xs font-mono">
+                <span class="text-emerald-400 font-extrabold">Net EV +${m.netEv}</span>
+                <span class="text-slate-500 text-[11px] ml-1">(+${m.gain} / -${m.risk})</span>
               </div>
             </div>
-
             <div class="text-base font-extrabold text-white leading-snug">${m.title}</div>
-
             <div class="flex flex-wrap gap-2">
-              ${m.badges.map(b => `
-                <span class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
-                  ✓ ${b}
-                </span>
-              `).join("")}
+              ${m.badges.map(b => {
+                const isOff = b.includes("[OFF]");
+                const isOi = b.includes("[OI]");
+                const isSub = b.includes("[교체]");
+                const bCls = isOff ? "bg-rose-500/15 border-rose-500/45 text-rose-300"
+                  : isOi ? "bg-amber-500/15 border-amber-500/45 text-amber-300"
+                  : isSub ? "bg-sky-500/15 border-sky-500/45 text-sky-300"
+                  : "bg-emerald-500/15 border-emerald-500/40 text-emerald-300";
+                return `<span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${bCls}">${b}</span>`;
+              }).join("")}
             </div>
-
             <p class="text-xs text-slate-300 leading-relaxed">${m.reason}</p>
           </div>
         `;
       }).join("");
 
-      // Avoid Banner
       document.getElementById("avoidTitle").textContent = res.avoid.title;
       document.getElementById("avoidReason").textContent = res.avoid.reason;
 
-      // Formations
-      document.getElementById("primaryZoneBadge").textContent = `최우선 공략: ${res.primaryZone.name} (SVS ${res.primaryZone.svs})`;
-      document.getElementById("myFormLabel").textContent = my.formation;
+      // Overload Badges
+      document.getElementById("overloadBadges").innerHTML = res.overloads.map(o => {
+        const cls = o.diff >= 1 ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-bold"
+          : o.diff <= -1 ? "bg-rose-500/15 text-rose-300 border-rose-500/35"
+          : "bg-slate-800 text-slate-400 border-slate-700";
+        return `<span class="px-2 py-0.5 rounded border ${cls}">${o.name} ${o.myC}v${o.oppC}${o.diff > 0 ? ` (+${o.diff})` : ''}</span>`;
+      }).join("");
+
+      document.getElementById("selMyForm").value = my.formation;
       document.getElementById("oppFormLabel").textContent = `${opp.formation} · 라인 ${opp.defensive_line}/5`;
+      document.getElementById("myPitch").innerHTML = renderPitchRows(my.players, false);
+      document.getElementById("oppPitch").innerHTML = renderPitchRows(opp.players, true);
 
-      document.getElementById("myPitch").innerHTML = `
-        <div class="flex justify-around">
-          ${["AML", "ST_C", "AMR"].map(s => {
-            const p = my.players.find(x => x.slot === s);
-            const isStar = s === "AMR";
-            return `
-              <div class="text-center">
-                <div class="w-8 h-8 mx-auto rounded-full ${isStar ? 'bg-amber-400 text-slate-950 border-2 border-white' : 'bg-emerald-500 text-slate-950'} font-black text-xs flex items-center justify-center">${p.shirt}</div>
-                <div class="text-[11px] font-bold text-white mt-1">${p.name}</div>
-                <div class="text-[10px] text-emerald-300">${p.condition}%</div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-        <div class="flex justify-center">
-          <div class="text-center">
-            <div class="w-7 h-7 mx-auto rounded-full bg-emerald-700 text-white font-bold text-[11px] flex items-center justify-center">10</div>
-            <div class="text-[11px] text-slate-200 mt-0.5">이재성 (AMC)</div>
-          </div>
-        </div>
-        <div class="text-center text-[11px] text-emerald-300/80 bg-emerald-950/60 border border-emerald-500/30 rounded-lg py-1">
-          우리 핵심 무기: 우측 연계 & 뒷공간 스피드
-        </div>
-      `;
-
-      const oppDl = opp.players.find(p => ["DL", "WBL"].includes(p.slot)) || opp.players[0];
-      const oppDcs = opp.players.filter(p => ["DC_L", "DC_C", "DC_R"].includes(p.slot));
-      const oppDr = opp.players.find(p => ["DR", "WBR"].includes(p.slot)) || opp.players[1];
-
-      document.getElementById("oppPitch").innerHTML = `
-        <div class="flex justify-around">
-          ${[oppDl, ...oppDcs.slice(0, 2), oppDr].map((p, i) => {
-            const isBleed = p.condition <= 70 || p.is_booked;
-            return `
-              <div class="text-center">
-                <div class="w-8 h-8 mx-auto rounded-full ${isBleed ? 'bg-rose-600 text-white border-2 border-amber-300' : 'bg-slate-700 text-white'} font-black text-xs flex items-center justify-center">${p.shirt}</div>
-                <div class="text-[11px] font-bold ${isBleed ? 'text-rose-300' : 'text-slate-200'} mt-1">${p.name.split(' ').pop()}${p.is_booked ? '🟨' : ''}</div>
-                <div class="text-[10px] ${p.condition <= 70 ? 'text-rose-400 font-bold' : 'text-slate-400'}">${p.condition}%</div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-        <div class="text-center text-[11px] font-bold ${opp.defensive_line >= 4 ? 'text-amber-300 bg-amber-500/15 border-amber-500/40' : 'text-slate-300 bg-slate-900/70 border-slate-700'} border rounded-lg py-1">
-          ${opp.defensive_line >= 4 ? `⚡ 높은 라인 뒷공간 노출 (SVS ${res.primaryZone.svs})` : `🛡️ 낮은 블록 (뒷공간 없음 · 측면 우회)`}
-        </div>
-        <div class="flex justify-between text-[10px] text-slate-400 px-1">
-          <span>수비 라인: ${opp.defensive_line}/5</span>
-          <span>수비 폭: ${opp.defensive_width}/5</span>
-        </div>
-      `;
-
-      // Key 1v1 Matchups (TOP 2 only)
-      const topMatchups = [
-        res.matchups.find(m => m.id === "right_wing_1v1"),
-        res.matchups.find(m => m.id === "striker_vs_lcb")
-      ].filter(Boolean);
-
-      document.getElementById("matchupsContainer").innerHTML = topMatchups.map(m => {
-        const isWing = m.id === "right_wing_1v1";
-        const mainProb = isWing ? m.pDri : m.pAir;
-        const mainLabel = isWing ? "1:1 돌파 기대 확률" : "공중볼 경합 승률";
-        const barColor = mainProb >= 65 ? "bg-emerald-400" : (mainProb <= 44 ? "bg-rose-500" : "bg-sky-400");
-        const valColor = mainProb >= 65 ? "text-emerald-400" : (mainProb <= 44 ? "text-rose-400" : "text-sky-300");
+      // Matchups (with Facepacks + Footedness)
+      document.getElementById("matchupsContainer").innerHTML = res.matchups.map((m, idx) => {
+        const isWing = idx === 0;
+        const prob = isWing ? m.pDri : m.pAir;
+        const label = isWing ? "1:1 돌파 기대 확률" : "공중볼 경합 승률";
+        const barCls = prob >= 65 ? "bg-emerald-400" : (prob <= 44 ? "bg-rose-500" : "bg-sky-400");
+        const valCls = prob >= 65 ? "text-emerald-400" : (prob <= 44 ? "text-rose-400" : "text-sky-300");
+        const footKr = f => f === "LEFT" ? "왼발" : "오른발";
 
         return `
           <div class="bg-slate-950/80 border ${isWing && (m.dfn.condition <= 70 || m.dfn.is_booked) ? 'border-amber-500/45' : 'border-slate-800'} rounded-xl p-3 flex flex-col gap-2.5">
             <div class="grid grid-cols-2 gap-2 items-center">
-              <!-- Attacker -->
               <div class="flex items-center gap-2.5">
-                <img src="${avatarUrl(m.att, '059669')}"
-                     onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(m.att.name)}&background=059669&color=fff&size=96'"
-                     class="w-11 h-11 rounded-full object-cover border-2 border-emerald-400 bg-slate-800" />
+                <img src="${avatar(m.att, '059669')}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(m.att.name)}&background=059669&color=fff&size=96'" class="w-11 h-11 rounded-full object-cover border-2 border-emerald-400 bg-slate-800" />
                 <div>
-                  <div class="text-xs font-extrabold text-emerald-300">${m.att.name} <span class="text-slate-400 font-normal">${m.att.slot}</span></div>
+                  <div class="text-xs font-extrabold text-emerald-300">${m.att.name} <span class="text-slate-400 font-normal">${m.att.slot}·${footKr(m.att.foot)}</span></div>
                   <div class="text-[11px] text-slate-400">체력 ${m.att.condition}% · ${isWing ? `드리블 ${m.att.eff.dribbling}` : `민첩 ${m.att.eff.agility}`}</div>
                 </div>
               </div>
-
-              <!-- Defender -->
               <div class="flex items-center gap-2.5 justify-end text-right">
                 <div>
                   <div class="text-xs font-extrabold text-rose-300">${m.dfn.name} ${m.dfn.is_booked ? '🟨' : ''}</div>
                   <div class="text-[11px] ${m.dfn.condition <= 70 ? 'text-rose-400 font-bold' : 'text-slate-400'}">
-                    체력 ${m.dfn.condition}% · ${isWing ? `실효태클 ${m.dfn.eff.tackling}` : `점프 ${m.dfn.eff.jumping_reach} / 민첩 ${m.dfn.eff.agility}`}
+                    ${footKr(m.dfn.foot)} · 체력 ${m.dfn.condition}% · ${isWing ? `태클 ${m.dfn.eff.tackling}` : `점프 ${m.dfn.eff.jumping_reach}`}
                   </div>
                 </div>
-                <img src="${avatarUrl(m.dfn, 'e11d48')}"
-                     onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(m.dfn.name)}&background=e11d48&color=fff&size=96'"
-                     class="w-11 h-11 rounded-full object-cover border-2 ${m.dfn.condition <= 70 ? 'border-rose-500' : 'border-slate-600'} bg-slate-800" />
+                <img src="${avatar(m.dfn, 'e11d48')}" onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(m.dfn.name)}&background=e11d48&color=fff&size=96'" class="w-11 h-11 rounded-full object-cover border-2 ${m.dfn.condition <= 70 ? 'border-rose-500' : 'border-slate-600'} bg-slate-800" />
               </div>
             </div>
-
             <div>
               <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-300">${mainLabel}</span>
-                <span class="font-extrabold ${valColor}">${mainProb}%</span>
+                <span class="text-slate-300">${label}</span>
+                <span class="font-extrabold ${valCls}">${prob}%</span>
               </div>
               <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${mainProb}%"></div>
+                <div class="h-full ${barCls} rounded-full transition-all duration-300" style="width: ${prob}%"></div>
               </div>
             </div>
           </div>
         `;
       }).join("");
 
-      // Sync Footer Controls
+      const oppDl = opp.players.find(p => ["DL", "WBL"].includes(p.slot)) || opp.players[0];
       document.getElementById("ctrlHomeScore").textContent = state.home_score;
       document.getElementById("ctrlAwayScore").textContent = state.away_score;
       document.getElementById("lblMin").textContent = `${state.match_minute}'`;
+      document.getElementById("lblPassAcc").textContent = `${state.stats.my_pass_accuracy}%`;
       document.getElementById("lblDlCond").textContent = `${oppDl.condition}%`;
       document.getElementById("lblDefLine").textContent = `${opp.defensive_line}/5`;
     }
 
     function selectScenario(id) {
-      currentScenarioId = id;
-      state = JSON.parse(JSON.stringify(SCENARIOS[id]));
-      state.my_team = JSON.parse(JSON.stringify(MY_TEAM));
+      const s = SCENARIOS[id];
+      state = JSON.parse(JSON.stringify(s));
+      state.my_team = buildMyTeam(s.my_form);
+      if (s.force_space_on) state.my_team.active.pass_into_space = true;
 
       const map = { high_line_tired_fb: "btn_s1", low_block_central_congestion: "btn_s2", aerial_mismatch_press_trap: "btn_s3" };
       Object.entries(map).forEach(([k, btnId]) => {
-        const el = document.getElementById(btnId);
-        el.className = k === id
+        document.getElementById(btnId).className = k === id
           ? "px-2.5 py-1.5 rounded-lg font-semibold border transition bg-emerald-500/20 border-emerald-500/50 text-emerald-300"
           : "px-2.5 py-1.5 rounded-lg font-semibold border transition bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800";
       });
 
       const oppDl = state.opponent_team.players.find(p => ["DL", "WBL"].includes(p.slot)) || state.opponent_team.players[0];
       document.getElementById("inpMin").value = state.match_minute;
+      document.getElementById("inpPassAcc").value = state.stats.my_pass_accuracy;
       document.getElementById("inpDlCond").value = oppDl.condition;
       document.getElementById("inpDefLine").value = state.opponent_team.defensive_line;
       document.getElementById("inpBooked").checked = oppDl.is_booked;
-
       render();
     }
 
-    function changeScore(side, delta) {
-      if (side === "home") state.home_score = Math.max(0, state.home_score + delta);
-      else state.away_score = Math.max(0, state.away_score + delta);
+    function onFormationChange() {
+      const f = document.getElementById("selMyForm").value;
+      const prevActive = state.my_team.active;
+      state.my_team = buildMyTeam(f);
+      state.my_team.active = prevActive;
+      render();
+    }
+
+    function changeScore(side, d) {
+      if (side === "home") state.home_score = Math.max(0, state.home_score + d);
+      else state.away_score = Math.max(0, state.away_score + d);
       render();
     }
 
     function onControlUpdate() {
       state.match_minute = +document.getElementById("inpMin").value;
+      state.stats.my_pass_accuracy = +document.getElementById("inpPassAcc").value;
       state.opponent_team.defensive_line = +document.getElementById("inpDefLine").value;
       const oppDl = state.opponent_team.players.find(p => ["DL", "WBL"].includes(p.slot)) || state.opponent_team.players[0];
       oppDl.condition = +document.getElementById("inpDlCond").value;

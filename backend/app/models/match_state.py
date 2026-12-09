@@ -49,6 +49,9 @@ PositionSlot = Literal[
 ]
 
 
+Footedness = Literal["RIGHT", "LEFT", "BOTH"]
+
+
 class PlayerState(BaseModel):
     """Live player state read from memory or simulator."""
     player_id: int
@@ -56,6 +59,7 @@ class PlayerState(BaseModel):
     shirt_number: int
     slot: PositionSlot
     role_name: str = Field(..., description="예: 인버티드 윙어(공), 완성형 윙백(수)")
+    preferred_foot: Footedness = Field(default="RIGHT", description="주발 (RIGHT / LEFT / BOTH)")
     condition: float = Field(..., ge=0.0, le=100.0, description="현재 체력 (%)")
     is_booked: bool = Field(default=False, description="옐로카드 보유 여부")
     match_rating: float = Field(default=6.8, ge=1.0, le=10.0, description="실시간 평점")
@@ -63,6 +67,23 @@ class PlayerState(BaseModel):
     base_attrs: PlayerAttributes
     effective_attrs: Optional[PlayerAttributes] = None
     stamina_decay_factor: float = Field(default=1.0, description="체력 감쇠 계수 gamma(C)")
+
+
+class ActiveInstructions(BaseModel):
+    """Currently toggled team instructions for Delta (ON/OFF) recommendations."""
+    pass_into_space: bool = False
+    work_ball_into_box: bool = False
+    play_out_of_defence: bool = True
+    overlap_left: bool = False
+    overlap_right: bool = False
+    focus_left: bool = False
+    focus_right: bool = False
+    focus_middle: bool = False
+    cross_type: Literal["MIXED", "LOW", "FLOATED"] = "MIXED"
+    passing_directness: Literal["SHORTER", "STANDARD", "DIRECT"] = "SHORTER"
+    tempo: Literal["LOWER", "STANDARD", "HIGHER"] = "STANDARD"
+    regroup_on_transition: bool = False
+    counter_press: bool = True
 
 
 class MatchStats(BaseModel):
@@ -74,17 +95,20 @@ class MatchStats(BaseModel):
     opp_shots: int = Field(default=7, ge=0, description="상대 팀 총 슈팅")
     opp_shots_on_target: int = Field(default=3, ge=0, description="상대 팀 유효 슈팅")
     my_possession: float = Field(default=52.0, ge=0.0, le=100.0, description="우리 팀 점유율 (%)")
+    my_pass_accuracy: float = Field(default=84.0, ge=0.0, le=100.0, description="우리 팀 패스 성공률 (%)")
 
 
 class TeamTacticalState(BaseModel):
     """Team formation and tactical slider settings (1~5 scale)."""
     team_name: str
-    formation: str = Field(..., description="예: 4-2-3-1, 3-5-2, 4-3-3")
+    formation: str = Field(..., description="예: 4-3-3, 3-5-2, 4-4-2, 4-2-3-1, 5-3-2")
     mentality: int = Field(..., ge=1, le=5, description="1:매우수비적 ~ 5:매우공격적")
     defensive_line: int = Field(..., ge=1, le=5, description="1:매우낮음 ~ 5:매우높음")
     pressing_intensity: int = Field(..., ge=1, le=5, description="1:거의안함 ~ 5:매우강함")
     defensive_width: int = Field(..., ge=1, le=5, description="1:매우좁게(중앙밀집) ~ 5:매우넓게")
+    active_instructions: ActiveInstructions = Field(default_factory=ActiveInstructions)
     players: List[PlayerState]
+    bench: List[PlayerState] = Field(default_factory=list, description="벤치 교체 가능 선수 목록")
 
 
 class MatchSnapshot(BaseModel):
@@ -152,14 +176,30 @@ class MatchContextSummary(BaseModel):
     counter_threat_score: float = Field(..., ge=0.0, le=100.0, description="상대 역습 실점 위험도 (0~100)")
 
 
+class NumericalOverload(BaseModel):
+    """Formation-agnostic numerical superiority (Overload / Free Man) in a tactical sector."""
+    sector_id: Literal["left_wing", "midfield_core", "right_wing", "front_box"]
+    sector_name_kr: str
+    my_count: int
+    opp_count: int
+    diff: int = Field(..., description="my_count - opp_count (+1 이상이면 수적 우위/프리맨)")
+    free_man_hint: str = Field(..., description="예: 수비형 미드필더(DM) 프리맨 / 우측 2:1 오버로드")
+
+
 class TacticalRecommendation(BaseModel):
-    """Rule Engine output: ranked TOP 1~2 highest Net-EV FM instructions."""
+    """Rule Engine output: ranked TOP 1~2 highest Net-EV FM instructions (TI / PI / OI / SUB)."""
     rule_id: str
     rank: int = Field(default=1, ge=1, le=5)
     priority: Literal["URGENT", "HIGH", "MEDIUM"]
-    category: Literal["TEAM_INSTRUCTION", "PLAYER_INSTRUCTION", "OPPOSITION_INSTRUCTION", "GAME_MANAGEMENT"]
+    category: Literal[
+        "TEAM_INSTRUCTION",
+        "PLAYER_INSTRUCTION",
+        "OPPOSITION_INSTRUCTION",
+        "SUBSTITUTION",
+        "GAME_MANAGEMENT",
+    ]
     title: str
-    action_badges: List[str] = Field(..., description="인게임에서 클릭할 핵심 지시 1~2개")
+    action_badges: List[str] = Field(..., description="인게임에서 클릭할 핵심 지시 (ON/OFF/PI/OI/교체)")
     reasoning: str
     trigger_metric: str
     expected_gain: float = Field(default=0.0, description="기대 승률/득점 이득 점수")
@@ -178,6 +218,7 @@ class FullAnalysisResponse(BaseModel):
     """Complete payload broadcast to the frontend dashboard."""
     snapshot: MatchSnapshot
     context: MatchContextSummary
+    overloads: List[NumericalOverload] = Field(default_factory=list)
     zones: List[ZoneVulnerability]
     primary_target_zone: ZoneVulnerability
     matchups: List[MatchupPairResult]

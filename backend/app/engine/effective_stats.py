@@ -66,5 +66,7 @@ def compute_effective_player_state(player: PlayerState) -> PlayerState:
 def apply_effective_stats_to_team(team: TeamTacticalState) -> TeamTacticalState:
     for p in team.players:
         compute_effective_player_state(p)
+    for b in team.bench:
+        compute_effective_player_state(b)
     return team
 

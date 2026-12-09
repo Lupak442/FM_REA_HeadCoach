@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from app.engine.effective_stats import apply_effective_stats_to_team
 from app.engine.matchup_matrix import compute_matchup_matrix
+from app.engine.overload_analyzer import analyze_numerical_overloads
 from app.engine.rule_engine import TacticalRuleEngine
 from app.engine.spatial_analyzer import analyze_spatial_vulnerability
 from app.memory.reader import FMMemoryReader
@@ -45,19 +46,23 @@ def run_full_analysis(snapshot: MatchSnapshot) -> FullAnalysisResponse:
     apply_effective_stats_to_team(snapshot.my_team)
     apply_effective_stats_to_team(snapshot.opponent_team)
 
-    # Module 2: Spatial Vulnerability Analysis (6 Pitch Zones)
+    # Module 2: Spatial Vulnerability Analysis + Formation-Agnostic Numerical Overloads
     zones = analyze_spatial_vulnerability(snapshot.my_team, snapshot.opponent_team)
+    overloads = analyze_numerical_overloads(snapshot.my_team, snapshot.opponent_team)
     primary_zone = max(zones, key=lambda z: z.svs_score)
 
     # Module 3: 1v1 Matchup Bleed-Point Matrix
     matchups, bleed_alerts = compute_matchup_matrix(snapshot.my_team, snapshot.opponent_team)
 
-    # Module 4: Net-EV Best-Move Rule Engine (Game Phase + TOP 1~2 + Avoid Warning)
-    context, recommendations, avoid_warning = rule_engine.evaluate_rules(snapshot, zones, matchups)
+    # Module 4: Integrated Net-EV Rule Engine (TI Delta + PI + OI + Sub + Game Phase)
+    context, recommendations, avoid_warning = rule_engine.evaluate_rules(
+        snapshot, zones, matchups, overloads
+    )
 
     return FullAnalysisResponse(
         snapshot=snapshot,
         context=context,
+        overloads=overloads,
         zones=zones,
         primary_target_zone=primary_zone,
         matchups=matchups,
@@ -71,9 +76,11 @@ class OverridePayload(BaseModel):
     match_minute: Optional[int] = None
     home_score: Optional[int] = None
     away_score: Optional[int] = None
+    my_formation: Optional[str] = None
     my_xg: Optional[float] = None
     opp_xg: Optional[float] = None
     my_shots: Optional[int] = None
+    my_pass_accuracy: Optional[float] = None
     opp_defensive_line: Optional[int] = None
     opp_defensive_width: Optional[int] = None
     opp_dl_condition: Optional[float] = None
@@ -98,9 +105,11 @@ def override_parameters(payload: OverridePayload) -> FullAnalysisResponse:
         match_minute=payload.match_minute,
         home_score=payload.home_score,
         away_score=payload.away_score,
+        my_formation=payload.my_formation,
         my_xg=payload.my_xg,
         opp_xg=payload.opp_xg,
         my_shots=payload.my_shots,
+        my_pass_accuracy=payload.my_pass_accuracy,
         opp_defensive_line=payload.opp_defensive_line,
         opp_defensive_width=payload.opp_defensive_width,
         opp_dl_condition=payload.opp_dl_condition,
