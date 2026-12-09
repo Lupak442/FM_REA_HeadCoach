@@ -9,6 +9,7 @@ import copy
 from typing import Dict
 from app.models.match_state import (
     MatchSnapshot,
+    MatchStats,
     PlayerAttributes,
     PlayerState,
     TeamTacticalState,
@@ -110,6 +111,7 @@ SCENARIOS: Dict[str, MatchSnapshot] = {
         away_score=1,
         data_source="SIMULATOR",
         scenario_id="high_line_tired_fb",
+        stats=MatchStats(my_xg=1.24, opp_xg=0.88, my_shots=11, my_shots_on_target=5, opp_shots=7, opp_shots_on_target=3, my_possession=53.0),
         my_team=_build_my_default_team(),
         opponent_team=TeamTacticalState(
             team_name="레알 마드리드 B (상대 팀)",
@@ -207,6 +209,7 @@ SCENARIOS: Dict[str, MatchSnapshot] = {
         away_score=0,
         data_source="SIMULATOR",
         scenario_id="low_block_central_congestion",
+        stats=MatchStats(my_xg=0.78, opp_xg=0.31, my_shots=14, my_shots_on_target=3, opp_shots=3, opp_shots_on_target=1, my_possession=66.0),
         my_team=_build_my_default_team(),
         opponent_team=TeamTacticalState(
             team_name="아틀레티코 마드리드 (상대 팀)",
@@ -296,11 +299,12 @@ SCENARIOS: Dict[str, MatchSnapshot] = {
 
     # 시나리오 3: 상대 단신 수비진 & 빌드업 미숙 (제공권 폭격 + 전방 압박 트랩)
     "aerial_mismatch_press_trap": MatchSnapshot(
-        match_minute=55,
+        match_minute=79,
         home_score=2,
         away_score=1,
         data_source="SIMULATOR",
         scenario_id="aerial_mismatch_press_trap",
+        stats=MatchStats(my_xg=1.65, opp_xg=1.22, my_shots=12, my_shots_on_target=6, opp_shots=9, opp_shots_on_target=4, my_possession=49.0),
         my_team=_build_my_default_team(),
         opponent_team=TeamTacticalState(
             team_name="브라이튼 유스 (상대 팀)",
@@ -395,6 +399,11 @@ class LiveMatchSimulator:
     def apply_override(
         self,
         match_minute: int | None = None,
+        home_score: int | None = None,
+        away_score: int | None = None,
+        my_xg: float | None = None,
+        opp_xg: float | None = None,
+        my_shots: int | None = None,
         opp_defensive_line: int | None = None,
         opp_defensive_width: int | None = None,
         opp_dl_condition: float | None = None,
@@ -402,6 +411,16 @@ class LiveMatchSimulator:
     ) -> MatchSnapshot:
         if match_minute is not None:
             self._state.match_minute = max(1, min(120, match_minute))
+        if home_score is not None:
+            self._state.home_score = max(0, home_score)
+        if away_score is not None:
+            self._state.away_score = max(0, away_score)
+        if my_xg is not None:
+            self._state.stats.my_xg = max(0.0, my_xg)
+        if opp_xg is not None:
+            self._state.stats.opp_xg = max(0.0, opp_xg)
+        if my_shots is not None:
+            self._state.stats.my_shots = max(0, my_shots)
         if opp_defensive_line is not None:
             self._state.opponent_team.defensive_line = max(1, min(5, opp_defensive_line))
         if opp_defensive_width is not None:

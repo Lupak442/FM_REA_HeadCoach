@@ -52,21 +52,28 @@ def run_full_analysis(snapshot: MatchSnapshot) -> FullAnalysisResponse:
     # Module 3: 1v1 Matchup Bleed-Point Matrix
     matchups, bleed_alerts = compute_matchup_matrix(snapshot.my_team, snapshot.opponent_team)
 
-    # Module 4: Rule-Based Tactical Instruction Generator
-    recommendations = rule_engine.evaluate_rules(snapshot, zones, matchups)
+    # Module 4: Net-EV Best-Move Rule Engine (Game Phase + TOP 1~2 + Avoid Warning)
+    context, recommendations, avoid_warning = rule_engine.evaluate_rules(snapshot, zones, matchups)
 
     return FullAnalysisResponse(
         snapshot=snapshot,
+        context=context,
         zones=zones,
         primary_target_zone=primary_zone,
         matchups=matchups,
         bleed_alerts=bleed_alerts,
         recommendations=recommendations,
+        avoid_warning=avoid_warning,
     )
 
 
 class OverridePayload(BaseModel):
     match_minute: Optional[int] = None
+    home_score: Optional[int] = None
+    away_score: Optional[int] = None
+    my_xg: Optional[float] = None
+    opp_xg: Optional[float] = None
+    my_shots: Optional[int] = None
     opp_defensive_line: Optional[int] = None
     opp_defensive_width: Optional[int] = None
     opp_dl_condition: Optional[float] = None
@@ -89,6 +96,11 @@ def switch_scenario(scenario_id: str) -> FullAnalysisResponse:
 def override_parameters(payload: OverridePayload) -> FullAnalysisResponse:
     snap = simulator.apply_override(
         match_minute=payload.match_minute,
+        home_score=payload.home_score,
+        away_score=payload.away_score,
+        my_xg=payload.my_xg,
+        opp_xg=payload.opp_xg,
+        my_shots=payload.my_shots,
         opp_defensive_line=payload.opp_defensive_line,
         opp_defensive_width=payload.opp_defensive_width,
         opp_dl_condition=payload.opp_dl_condition,

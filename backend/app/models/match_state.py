@@ -59,9 +59,21 @@ class PlayerState(BaseModel):
     condition: float = Field(..., ge=0.0, le=100.0, description="현재 체력 (%)")
     is_booked: bool = Field(default=False, description="옐로카드 보유 여부")
     match_rating: float = Field(default=6.8, ge=1.0, le=10.0, description="실시간 평점")
+    face_url: Optional[str] = Field(default=None, description="FM 페이스팩 경로 또는 URL")
     base_attrs: PlayerAttributes
     effective_attrs: Optional[PlayerAttributes] = None
     stamina_decay_factor: float = Field(default=1.0, description="체력 감쇠 계수 gamma(C)")
+
+
+class MatchStats(BaseModel):
+    """Live match telemetry used to judge momentum, shot quality, and game state."""
+    my_xg: float = Field(default=0.85, ge=0.0, description="우리 팀 기대 득점 (xG)")
+    opp_xg: float = Field(default=0.72, ge=0.0, description="상대 팀 기대 득점 (xG)")
+    my_shots: int = Field(default=9, ge=0, description="우리 팀 총 슈팅")
+    my_shots_on_target: int = Field(default=4, ge=0, description="우리 팀 유효 슈팅")
+    opp_shots: int = Field(default=7, ge=0, description="상대 팀 총 슈팅")
+    opp_shots_on_target: int = Field(default=3, ge=0, description="상대 팀 유효 슈팅")
+    my_possession: float = Field(default=52.0, ge=0.0, le=100.0, description="우리 팀 점유율 (%)")
 
 
 class TeamTacticalState(BaseModel):
@@ -82,6 +94,7 @@ class MatchSnapshot(BaseModel):
     away_score: int = 0
     data_source: Literal["PYMEM_LIVE", "SIMULATOR"] = "SIMULATOR"
     scenario_id: str = "high_line_tired_fb"
+    stats: MatchStats = Field(default_factory=MatchStats)
     my_team: TeamTacticalState
     opponent_team: TeamTacticalState
 
@@ -126,23 +139,49 @@ class MatchupPairResult(BaseModel):
     bleed_reasons: List[str]
 
 
+GamePhase = Literal["CHASE_GOAL", "BREAK_DEADLOCK", "PROTECT_LEAD", "LOCK_DOWN"]
+
+
+class MatchContextSummary(BaseModel):
+    """Interpreted game phase and momentum diagnosis."""
+    game_phase: GamePhase
+    phase_label_kr: str = Field(..., description="예: 막판 잠그기 / 추격전 / 균형 깨기")
+    phase_strategy: str = Field(..., description="현재 국면의 최상위 원칙")
+    xg_diff: float = Field(..., description="우리 xG - 상대 xG")
+    my_shot_quality: float = Field(..., description="우리 슈팅당 xG (0.10 미만이면 난사 경고)")
+    counter_threat_score: float = Field(..., ge=0.0, le=100.0, description="상대 역습 실점 위험도 (0~100)")
+
+
 class TacticalRecommendation(BaseModel):
-    """Rule Engine output: actionable FM instructions."""
+    """Rule Engine output: ranked TOP 1~2 highest Net-EV FM instructions."""
     rule_id: str
+    rank: int = Field(default=1, ge=1, le=5)
     priority: Literal["URGENT", "HIGH", "MEDIUM"]
-    category: Literal["TEAM_INSTRUCTION", "PLAYER_INSTRUCTION", "OPPOSITION_INSTRUCTION"]
+    category: Literal["TEAM_INSTRUCTION", "PLAYER_INSTRUCTION", "OPPOSITION_INSTRUCTION", "GAME_MANAGEMENT"]
     title: str
-    action_badges: List[str] = Field(..., description="인게임에서 클릭할 지시 버튼명")
+    action_badges: List[str] = Field(..., description="인게임에서 클릭할 핵심 지시 1~2개")
     reasoning: str
     trigger_metric: str
+    expected_gain: float = Field(default=0.0, description="기대 승률/득점 이득 점수")
+    risk_penalty: float = Field(default=0.0, description="역습/밸런스 붕괴 리스크 감점")
+    net_ev: float = Field(default=0.0, description="순기대값 (expected_gain - risk_penalty)")
+    conflict_group: str = Field(default="general", description="상충 지침 그룹 (중복 추천 방지)")
+
+
+class AvoidWarning(BaseModel):
+    """Single crisp warning of what NOT to do right now."""
+    title: str
+    reason: str
 
 
 class FullAnalysisResponse(BaseModel):
     """Complete payload broadcast to the frontend dashboard."""
     snapshot: MatchSnapshot
+    context: MatchContextSummary
     zones: List[ZoneVulnerability]
     primary_target_zone: ZoneVulnerability
     matchups: List[MatchupPairResult]
     bleed_alerts: List[MatchupPairResult]
     recommendations: List[TacticalRecommendation]
+    avoid_warning: Optional[AvoidWarning] = None
 
