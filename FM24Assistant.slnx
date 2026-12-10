@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="FM24Assistant/FM24Assistant.csproj" />
+  <Project Path="FM24Assistant.Tests/FM24Assistant.Tests.csproj" />
+</Solution>

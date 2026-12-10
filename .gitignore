@@ -1,4 +1,14 @@
-# Python
+# .NET / WPF
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.db
+*.db-shm
+*.db-wal
+
+# Python (legacy)
 __pycache__/
 *.py[cod]
 *$py.class
