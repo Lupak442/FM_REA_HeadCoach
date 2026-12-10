@@ -193,6 +193,124 @@
                 </TabControl.Resources>
 
                 <!-- =============================================================== -->
+                <!-- TAB 0: OUR TEAM OPTIMAL TACTIC (LEAGUE COMPARISON ADVISOR)      -->
+                <!-- =============================================================== -->
+                <TabItem Header="★ 우리 팀 최적 전술 (리그 비교)">
+                    <Grid Margin="0,6,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- League Comparison Ranks Input Bar -->
+                        <Border Grid.Row="0" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,10">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="FM24 [팀 보고서 → 비교] 리그 순위 입력 (1위 = 리그 최강)" FontSize="13" FontWeight="Bold" />
+                                        <TextBlock Text="리그 상위권 무기는 극대화하고 하위권 약점은 숨기는 우리 팀 최고 승률 전술을 자동 추천합니다." FontSize="11" Foreground="{StaticResource TextSecondary}" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button Content="프리셋: 게겐프레스형" Command="{Binding ApplyComparisonPresetCommand}" CommandParameter="gegenpress" Style="{StaticResource MinimalButton}" Margin="0,0,6,0" FontSize="11" />
+                                        <Button Content="프리셋: 역습형(언더독)" Command="{Binding ApplyComparisonPresetCommand}" CommandParameter="counter" Style="{StaticResource MinimalButton}" Margin="0,0,6,0" FontSize="11" />
+                                        <Button Content="프리셋: 점유율형" Command="{Binding ApplyComparisonPresetCommand}" CommandParameter="possession" Style="{StaticResource MinimalButton}" Margin="0,0,6,0" FontSize="11" />
+                                        <Button Content="비교 HTML 열기" Command="{Binding ImportComparisonHtmlCommand}" Style="{StaticResource PrimaryButton}" FontSize="11" />
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0"><TextBlock Text="리그 팀 수" FontSize="10" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,3" /><TextBox Text="{Binding LeagueSize, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MinimalInput}" /></StackPanel>
+                                    <StackPanel Grid.Column="2"><TextBlock Text="주력 순위" FontSize="10" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,3" /><TextBox Text="{Binding RankPace, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MinimalInput}" /></StackPanel>
+                                    <StackPanel Grid.Column="4"><TextBlock Text="지구력 순위" FontSize="10" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,3" /><TextBox Text="{Binding RankStamina, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MinimalInput}" /></StackPanel>
+                                    <StackPanel Grid.Column="6"><TextBlock Text="패스·시야 순위" FontSize="10" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,3" /><TextBox Text="{Binding RankPassing, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MinimalInput}" /></StackPanel>
+                                    <StackPanel Grid.Column="8"><TextBlock Text="점프·제공권 순위" FontSize="10" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,3" /><TextBox Text="{Binding RankJumping, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MinimalInput}" /></StackPanel>
+                                    <StackPanel Grid.Column="10"><TextBlock Text="드리블 순위" FontSize="10" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,3" /><TextBox Text="{Binding RankDribbling, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MinimalInput}" /></StackPanel>
+                                    <StackPanel Grid.Column="12"><TextBlock Text="수비 주력 순위" FontSize="10" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,3" /><TextBox Text="{Binding RankDefPace, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource MinimalInput}" /></StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Optimal Tactic Blueprint Output -->
+                        <Grid Grid.Row="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Hero Recommended Tactic Card -->
+                            <Border Grid.Row="0" Background="#0D1F17" BorderBrush="{StaticResource AccentGreen}" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="OUR TEAM OPTIMAL TACTIC BLUEPRINT" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentGreen}" />
+                                    <TextBlock Text="{Binding OptimalTactic.RecommendedStyle}" FontSize="20" FontWeight="Bold" Margin="0,4,0,6" />
+                                    <WrapPanel Margin="0,0,0,10">
+                                        <Border Background="{StaticResource BgBase}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,5" Margin="0,0,8,0">
+                                            <TextBlock FontSize="12"><Run Text="추천 포메이션: " Foreground="{StaticResource TextSecondary}" /><Run Text="{Binding OptimalTactic.RecommendedFormation}" FontWeight="Bold" /></TextBlock>
+                                        </Border>
+                                        <Border Background="{StaticResource BgBase}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,5" Margin="0,0,8,0">
+                                            <TextBlock FontSize="12"><Run Text="추천 성향: " Foreground="{StaticResource TextSecondary}" /><Run Text="{Binding OptimalTactic.RecommendedMentality}" FontWeight="Bold" /></TextBlock>
+                                        </Border>
+                                        <Border Background="{StaticResource BgBase}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,5">
+                                            <TextBlock FontSize="12"><Run Text="수비 라인/압박: " Foreground="{StaticResource TextSecondary}" /><Run Text="{Binding OptimalTactic.DefensiveLineAndPress}" FontWeight="Bold" /></TextBlock>
+                                        </Border>
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding OptimalTactic.WhyThisTacticFits}" FontSize="12" LineHeight="20" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 2-Column Detail Cards: Core Instructions vs Avoid Tactics -->
+                            <Grid Grid.Row="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="핵심 추천 팀 지시 (우리 무기 극대화)" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentGreen}" Margin="0,0,0,8" />
+                                        <TextBlock Text="{Binding OptimalTactic.LeagueStrengthSummary, StringFormat='리그 상위 무기: {0}'}" FontSize="11" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,10" TextWrapping="Wrap" />
+                                        <ItemsControl ItemsSource="{Binding OptimalTactic.CoreTeamInstructions}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="{StaticResource BgBase}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,0,0,6">
+                                                        <TextBlock Text="{Binding StringFormat='✓  {0}'}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="2" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="16">
+                                    <StackPanel>
+                                        <TextBlock Text="절대 피해야 할 전술 (우리 약점 노출 방지)" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentRed}" Margin="0,0,0,8" />
+                                        <TextBlock Text="{Binding OptimalTactic.LeagueWeaknessSummary, StringFormat='리그 하위 약점: {0}'}" FontSize="11" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,10" TextWrapping="Wrap" />
+                                        <ItemsControl ItemsSource="{Binding OptimalTactic.AvoidTactics}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="#231215" BorderBrush="{StaticResource AccentRed}" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,0,0,6">
+                                                        <TextBlock Text="{Binding StringFormat='✕  {0}'}" FontSize="12" FontWeight="SemiBold" Foreground="#FDA4AF" TextWrapping="Wrap" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </TabItem>
+
+                <!-- =============================================================== -->
                 <!-- TAB 1: MATCH LOG & HTML AUTO-IMPORT (Phase 1 MVP)               -->
                 <!-- =============================================================== -->
                 <TabItem Header="1. 매치 로그 &amp; HTML 수집">
@@ -343,6 +461,20 @@
                             <DockPanel Grid.Column="2">
                                 <TextBlock DockPanel.Dock="Top" Text="선택 경기 양 팀 선수 스탯" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8" />
                                 <TabControl Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1">
+                                    <TabItem Header="사후 복기 · 보완점">
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding SelectedMatchDiagnosis.VerdictTitle}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource AccentAmber}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                                                <TextBlock Text="{Binding SelectedMatchDiagnosis.RootCauseSummary}" FontSize="11" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                                                <TextBlock Text="왜 이런 결과가 나왔는가? (원인 분석)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,4" />
+                                                <TextBlock Text="{Binding SelectedMatchDiagnosis.FindingsText}" FontSize="11" LineHeight="18" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                                                <TextBlock Text="다음 경기 필수 보완점 (Action Fixes)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentGreen}" Margin="0,0,0,4" />
+                                                <TextBlock Text="{Binding SelectedMatchDiagnosis.FixesText}" FontSize="11" LineHeight="19" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                    </TabItem>
                                     <TabItem Header="우리 팀">
                                         <DataGrid ItemsSource="{Binding SelectedMatchMyStats}" BorderThickness="0">
                                             <DataGrid.Columns>

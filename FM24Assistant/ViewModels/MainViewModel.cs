@@ -22,6 +22,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly SquadDiagnosticService _squadService;
     private readonly BigMatchLabService _labService;
     private readonly FmWindowAutomationRunner _automationRunner;
+    private readonly TacticalCoreAdvisorService _coreAdvisor;
     private CancellationTokenSource? _labCts;
 
     public ObservableCollection<string> CareerProfiles { get; } = [];
@@ -106,6 +107,21 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _labStatusText = "후보 12개 준비 완료 — Successive Halving (12×3 → 6×5 → 2×10 = 총 86경기)";
     [ObservableProperty] private string _labWinnerSummary = "시뮬레이션 실행 후 최종 우승 전술 조합이 표시됩니다.";
 
+    // Core Advisor: League Comparison -> Optimal Tactic & Post-Match Loss Diagnosis
+    [ObservableProperty] private int _leagueSize = 20;
+    [ObservableProperty] private int _rankPace = 3;
+    [ObservableProperty] private int _rankStamina = 5;
+    [ObservableProperty] private int _rankPassing = 13;
+    [ObservableProperty] private int _rankJumping = 4;
+    [ObservableProperty] private int _rankDribbling = 6;
+    [ObservableProperty] private int _rankDefPace = 14;
+    [ObservableProperty] private OptimalTacticBlueprint _optimalTactic = new();
+    [ObservableProperty] private PostMatchLossDiagnosis _selectedMatchDiagnosis = new()
+    {
+        VerdictTitle = "경기를 선택하면 패배/승리 원인과 다음 경기 보완점이 자동 진단됩니다.",
+        RootCauseSummary = "좌측 누적 경기 기록에서 분석할 경기를 클릭해 주세요."
+    };
+
     public MainViewModel()
     {
         _appDataDir = Path.Combine(
@@ -119,6 +135,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _squadService = new SquadDiagnosticService();
         _labService = new BigMatchLabService();
         _automationRunner = new FmWindowAutomationRunner();
+        _coreAdvisor = new TacticalCoreAdvisorService();
+
+        RecalculateOptimalTactic();
 
         foreach (var prof in _profileManager.ListProfiles())
             CareerProfiles.Add(prof);
@@ -202,7 +221,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         SelectedMatchMyStats.Clear();
         SelectedMatchOppStats.Clear();
-        if (value is null) return;
+        if (value is null)
+        {
+            SelectedMatchDiagnosis = new PostMatchLossDiagnosis
+            {
+                VerdictTitle = "경기를 선택하면 패배/승리 원인과 다음 경기 보완점이 자동 진단됩니다.",
+                RootCauseSummary = "누적 경기 기록에서 분석할 경기를 클릭해 주세요."
+            };
+            return;
+        }
 
         var stats = _repo.GetPlayerStats(value.MatchId);
         foreach (var s in stats)
@@ -210,6 +237,76 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             if (s.IsMyTeam == 1) SelectedMatchMyStats.Add(s);
             else SelectedMatchOppStats.Add(s);
         }
+
+        SelectedMatchDiagnosis = _coreAdvisor.DiagnoseMatchOutcome(value, stats);
+    }
+
+    partial void OnLeagueSizeChanged(int value) => RecalculateOptimalTactic();
+    partial void OnRankPaceChanged(int value) => RecalculateOptimalTactic();
+    partial void OnRankStaminaChanged(int value) => RecalculateOptimalTactic();
+    partial void OnRankPassingChanged(int value) => RecalculateOptimalTactic();
+    partial void OnRankJumpingChanged(int value) => RecalculateOptimalTactic();
+    partial void OnRankDribblingChanged(int value) => RecalculateOptimalTactic();
+    partial void OnRankDefPaceChanged(int value) => RecalculateOptimalTactic();
+
+    [RelayCommand]
+    private void RecalculateOptimalTactic()
+    {
+        var profile = new LeagueComparisonProfile
+        {
+            LeagueSize = Math.Max(6, LeagueSize),
+            PaceRank = Math.Clamp(RankPace, 1, Math.Max(6, LeagueSize)),
+            StaminaWorkRateRank = Math.Clamp(RankStamina, 1, Math.Max(6, LeagueSize)),
+            PassingVisionRank = Math.Clamp(RankPassing, 1, Math.Max(6, LeagueSize)),
+            JumpingAerialRank = Math.Clamp(RankJumping, 1, Math.Max(6, LeagueSize)),
+            DribblingTechRank = Math.Clamp(RankDribbling, 1, Math.Max(6, LeagueSize)),
+            DefensePaceRank = Math.Clamp(RankDefPace, 1, Math.Max(6, LeagueSize))
+        };
+        OptimalTactic = _coreAdvisor.RecommendOptimalTactic(profile);
+    }
+
+    [RelayCommand]
+    private void ImportComparisonHtml()
+    {
+        var dlg = new OpenFileDialog
+        {
+            Title = "FM24 [팀 보고서 -> 비교] Ctrl+P HTML 선택",
+            Filter = "HTML Files (*.html;*.htm)|*.html;*.htm|All Files (*.*)|*.*",
+            InitialDirectory = Directory.Exists(WatchFolderPath) ? WatchFolderPath : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+        };
+
+        if (dlg.ShowDialog() == true)
+        {
+            var p = _coreAdvisor.ParseComparisonHtmlFile(dlg.FileName);
+            LeagueSize = p.LeagueSize;
+            RankPace = p.PaceRank;
+            RankStamina = p.StaminaWorkRateRank;
+            RankPassing = p.PassingVisionRank;
+            RankJumping = p.JumpingAerialRank;
+            RankDribbling = p.DribblingTechRank;
+            RankDefPace = p.DefensePaceRank;
+            RecalculateOptimalTactic();
+            StatusMessage = $"팀 보고서 리그 비교 파싱 완료 → 추천 전술: {OptimalTactic.RecommendedStyle}";
+        }
+    }
+
+    [RelayCommand]
+    private void ApplyComparisonPreset(string presetKey)
+    {
+        switch (presetKey)
+        {
+            case "gegenpress":
+                LeagueSize = 20; RankPace = 2; RankStamina = 1; RankPassing = 5; RankJumping = 6; RankDribbling = 3; RankDefPace = 4;
+                break;
+            case "counter":
+                LeagueSize = 20; RankPace = 2; RankStamina = 7; RankPassing = 15; RankJumping = 3; RankDribbling = 6; RankDefPace = 16;
+                break;
+            case "possession":
+                LeagueSize = 20; RankPace = 12; RankStamina = 14; RankPassing = 1; RankJumping = 15; RankDribbling = 2; RankDefPace = 11;
+                break;
+        }
+        RecalculateOptimalTactic();
+        StatusMessage = $"리그 비교 프리셋 적용 → 추천 전술: {OptimalTactic.RecommendedStyle}";
     }
 
     partial void OnCtxHighTempoGegenpressChanged(bool value) => RecomputeTraitConflicts();
