@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "FM24 Assistant (WPF 디버그)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-fm24-assistant",
+      "program": "${workspaceFolder}/FM24Assistant/bin/Debug/net10.0-windows/FM24Assistant.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}/FM24Assistant/bin/Debug/net10.0-windows",
+      "stopAtEntry": false
+    }
+  ]
+}

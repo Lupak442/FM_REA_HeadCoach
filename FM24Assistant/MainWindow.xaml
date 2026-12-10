@@ -282,7 +282,7 @@
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <Border Background="{StaticResource BgBase}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,0,0,6">
-                                                        <TextBlock Text="{Binding StringFormat='✓  {0}'}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" />
+                                                        <TextBlock Text="{Binding Path=., StringFormat='✓  {0}'}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" />
                                                     </Border>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
@@ -298,7 +298,7 @@
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <Border Background="#231215" BorderBrush="{StaticResource AccentRed}" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,0,0,6">
-                                                        <TextBlock Text="{Binding StringFormat='✕  {0}'}" FontSize="12" FontWeight="SemiBold" Foreground="#FDA4AF" TextWrapping="Wrap" />
+                                                        <TextBlock Text="{Binding Path=., StringFormat='✕  {0}'}" FontSize="12" FontWeight="SemiBold" Foreground="#FDA4AF" TextWrapping="Wrap" />
                                                     </Border>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>

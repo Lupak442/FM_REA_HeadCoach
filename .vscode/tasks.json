@@ -1,0 +1,15 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build-fm24-assistant",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/FM24Assistant/FM24Assistant.csproj"
+      ],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}
