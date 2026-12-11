@@ -45,8 +45,30 @@
                     </StackPanel>
                 </Border>
 
-                <!-- FileSystemWatcher Controls -->
-                <Border DockPanel.Dock="Top" Background="{StaticResource BgBase}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,16">
+                <!-- Real-Time Memory Auto-Sync Card (ReadProcessMemory) -->
+                <Border DockPanel.Dock="Top" Background="#0D1714" BorderBrush="{StaticResource AccentGreen}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,4">
+                            <TextBlock Text="FM24 실시간 자동 동기화" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding MemoryStatusBadge}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentGreen}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding MemoryStatusDetail}" FontSize="10" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,8" />
+
+                        <Grid Margin="0,0,0,5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="자동동기화 토글" Command="{Binding ToggleMemorySyncCommand}" Style="{StaticResource MinimalButton}" Padding="4,4" FontSize="10" />
+                            <Button Grid.Column="2" Content=".CT 오프셋 열기" Command="{Binding ImportCheatTableCommand}" Style="{StaticResource MinimalButton}" Padding="4,4" FontSize="10" />
+                        </Grid>
+                        <Button Content="가상 실시간 자동저장 테스트" Command="{Binding TestLiveAutoSyncCommand}" Style="{StaticResource MinimalButton}" Padding="6,4" FontSize="10" Foreground="{StaticResource AccentGreen}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- FileSystemWatcher Controls (Backup Ctrl+P Mode) -->
+                <Border DockPanel.Dock="Top" Background="{StaticResource BgBase}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,12">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,8">
                             <TextBlock Text="Ctrl+P 감시 폴더" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />

@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using FM24Assistant.Data;
 using FM24Assistant.Models;
 using FM24Assistant.Services;
+using FM24Assistant.Services.Memory;
 using Microsoft.Win32;
 
 namespace FM24Assistant.ViewModels;
@@ -23,6 +24,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly BigMatchLabService _labService;
     private readonly FmWindowAutomationRunner _automationRunner;
     private readonly TacticalCoreAdvisorService _coreAdvisor;
+    private readonly OffsetProfileService _offsetService;
+    private readonly LiveMemorySyncService _liveSync;
     private CancellationTokenSource? _labCts;
 
     public ObservableCollection<string> CareerProfiles { get; } = [];
@@ -122,6 +125,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         RootCauseSummary = "좌측 누적 경기 기록에서 분석할 경기를 클릭해 주세요."
     };
 
+    // Real-Time Memory Auto-Sync Properties
+    [ObservableProperty] private bool _isMemorySyncRunning = true;
+    [ObservableProperty] private bool _isFmAttached;
+    [ObservableProperty] private string _memoryStatusBadge = "○ FM24 대기 중";
+    [ObservableProperty] private string _memoryStatusDetail = "fm.exe 실행 시 자동 연결됩니다.";
+
     public MainViewModel()
     {
         _appDataDir = Path.Combine(
@@ -136,6 +145,17 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _labService = new BigMatchLabService();
         _automationRunner = new FmWindowAutomationRunner();
         _coreAdvisor = new TacticalCoreAdvisorService();
+        _offsetService = new OffsetProfileService(_appDataDir);
+        _liveSync = new LiveMemorySyncService(_offsetService);
+
+        _liveSync.StateUpdated += (_, e) => RunOnUi(() =>
+        {
+            IsFmAttached = e.IsAttached;
+            MemoryStatusBadge = e.StatusBadge;
+            MemoryStatusDetail = e.DetailText;
+        });
+
+        _liveSync.MatchAutoCompleted += (_, e) => RunOnUi(() => HandleAutoCompletedMatch(e));
 
         RecalculateOptimalTactic();
 
@@ -157,6 +177,77 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         RefreshAll();
         ToggleWatcher();
+        _liveSync.Start();
+        IsMemorySyncRunning = true;
+    }
+
+    private void HandleAutoCompletedMatch(AutoCompletedMatchEventArgs e)
+    {
+        try
+        {
+            var mgrName = string.IsNullOrWhiteSpace(e.Match.OpponentManagerName)
+                ? "AutoSynced_Manager"
+                : e.Match.OpponentManagerName;
+            var mgrId = _repo.UpsertManager(mgrName, e.Match.OpponentClub);
+            e.Match.OpponentManagerId = mgrId;
+
+            var matchId = _repo.SaveMatchWithStats(e.Match, e.PlayerStats);
+            RefreshAll();
+            SelectedMatch = Matches.FirstOrDefault(m => m.MatchId == matchId);
+            StatusMessage = $"[자동 동기화] 경기 #{matchId} ({mgrName} {e.Match.ScoreDisplay}) DB 자동 저장 & 사후 복기 완료!";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"자동 저장 오류: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleMemorySync()
+    {
+        if (_liveSync.IsRunning)
+        {
+            _liveSync.Stop();
+            IsMemorySyncRunning = false;
+            StatusMessage = "실시간 메모리 자동 동기화가 중지되었습니다.";
+        }
+        else
+        {
+            _liveSync.Start();
+            IsMemorySyncRunning = true;
+            StatusMessage = "실시간 메모리 자동 동기화 가동 — fm.exe 자동 감지 중...";
+        }
+    }
+
+    [RelayCommand]
+    private void ImportCheatTable()
+    {
+        var dlg = new OpenFileDialog
+        {
+            Title = "FM24 Cheat Engine 테이블(.CT) 불러오기 (오프셋 자동 영점)",
+            Filter = "Cheat Engine Table (*.ct)|*.ct|All Files (*.*)|*.*"
+        };
+
+        if (dlg.ShowDialog() == true)
+        {
+            try
+            {
+                var (profile, count) = _offsetService.ImportFromCheatTable(dlg.FileName);
+                _liveSync.ReloadProfile(profile);
+                StatusMessage = $".CT 오프셋 {count}개 자동 임포트 완료 ({profile.BuildName}) — 실시간 동기화에 즉시 반영됨!";
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $".CT 불러오기 실패: {ex.Message}";
+            }
+        }
+    }
+
+    [RelayCommand]
+    private async Task TestLiveAutoSyncAsync()
+    {
+        StatusMessage = "가상 실시간 메모리 스트림 → 풀타임 자동 DB 저장 시뮬레이션 실행 중...";
+        await _liveSync.SimulateLiveAutoSyncCycleAsync();
     }
 
     partial void OnSelectedCareerProfileChanged(string value)
@@ -745,6 +836,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _labCts?.Cancel();
+        _liveSync.Dispose();
         _watcher.Dispose();
     }
 }
